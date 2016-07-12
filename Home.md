@@ -9,7 +9,13 @@ Before you do decide to appear for this certification, I would highly recommend 
 + Data is stored in the Database in JSON format.
 + MongoDB is good for scaling out through its Sharding feature.
 + MongoDB provides following features:
- +Indexing
+    * Indexing
+    * Aggregation 
+    * Time-to-Live Collections and Fixed-Size Collections
+    * File Storage
++ MongoDB does not provide support for RDBMS JOINS and complex multirow transactions.
++ MongoDB stores data in the form of BSON or Binary JSON. The drivers send/receive data to/from MongoDB in BSON format.
++ A MongoDB instance can have multiple DB's(schema's RDBMS). Each DB can have multiple Collections(tables RDBMS). Each collection stores multiple documents(rows of data RDBMS).
 
 
 ### Some Userfull MongoDB Commands ####
