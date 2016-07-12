@@ -20,5 +20,9 @@ Before you do decide to appear for this certification, I would highly recommend 
 
 ### Some Userfull MongoDB Commands ####
 + **mongorestore** - The mongorestore program writes data from a binary database dump created by mongodump to a MongoDB instance. e.g. mongorestore dump
-+ 
++ **db.(collection name).drop()** - drops the collection entirely.
++ **show collections** - Lists all the collections in the database.
++ **show databases** - Lists all the databases in the MongoDB instance.
++ **use (database name)** - Changes the currently selected database.
+ 
 
