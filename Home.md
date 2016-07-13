@@ -1,6 +1,6 @@
 # Welcome to the MongoDBJ wiki!
 
-Hi folks, if you are reading this, you might be interested in learning about MongoDB and its Java driver. There are few of my notes I prepared while preparing for the MongoDB CDEV100 certification. If you want to or plan to appear for this certification, best of luck.
+Hi folks, if you are reading this, you might be interested in learning about MongoDB and its Java driver. These are few of my notes I made while preparing for the MongoDB CDEV100 certification. If you want to or plan to appear for this certification, best of luck.
 
 Before you do decide to appear for this certification, I would highly recommend you to register for the M101J Developers course, that should be an excellent starting point.
 
