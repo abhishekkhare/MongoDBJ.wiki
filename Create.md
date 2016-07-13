@@ -1,0 +1,10 @@
+### Key Points: ###
++ If the collection does not currently exist, insert operations will create the collection.
++ Every document stored in a collection require a unique _id field that acts as a primary key.
++ If the _id field is unspecified in the documents, MongoDB uses ObjectIds as the default value for the _id field.
++ ObjectIds are small, likely unique, fast to generate, and ordered. ObjectId values consists of 12-bytes, where the first four bytes are a timestamp that reflect the ObjectId’s creation, specifically:
+   * a 4-byte value representing the seconds since the Unix epoch,
+   * a 3-byte machine identifier,
+   * a 2-byte process id, and
+   * a 3-byte counter, starting with a random value.
+
