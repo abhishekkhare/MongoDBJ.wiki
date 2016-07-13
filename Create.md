@@ -8,3 +8,4 @@
    * a 2-byte process id, and
    * a 3-byte counter, starting with a random value.
 
++ When a single write operation modifies multiple documents, the modification of each document is atomic, but the operation as a whole is not atomic and other operations may interleave. 
