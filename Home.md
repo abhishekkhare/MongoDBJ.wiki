@@ -24,5 +24,7 @@ Before you do decide to appear for this certification, I would highly recommend 
 + **show collections** - Lists all the collections in the database.
 + **show databases** - Lists all the databases in the MongoDB instance.
 + **use (database name)** - Changes the currently selected database.
++ **db.dropDatabase()** - Drops the database, however it should be noted that it drops the current database that is being used.
+
  
 
