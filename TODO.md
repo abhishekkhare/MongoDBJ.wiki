@@ -2,4 +2,8 @@
 2. $isolated Operator
 3. bulkWrite()
 4. Write Concern
+5. $regex
+6. $text
+7. $type
+8. $where
  
