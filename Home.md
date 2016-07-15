@@ -25,6 +25,7 @@ Before you do decide to appear for this certification, I would highly recommend 
 + **show databases** - Lists all the databases in the MongoDB instance.
 + **use (database name)** - Changes the currently selected database.
 + **db.dropDatabase()** - Drops the database, however it should be noted that it drops the current database that is being used.
++ **mongoexport --db (db name) --collection (collection name) --out (output file name)** - It is used to export data froma MongoDB instance. e.g. mongoexport --db m101 --collection boxOffice --out boxOffice.json
 
  
 
