@@ -7,4 +7,6 @@
 7. $type
 8. $where
 9. $setOnInsert
+10. $unset
+11. $currentDate
  
