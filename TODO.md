@@ -6,4 +6,5 @@
 6. $text
 7. $type
 8. $where
+9. $setOnInsert
  
