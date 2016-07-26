@@ -9,4 +9,5 @@
 9. $setOnInsert
 10. $unset
 11. $currentDate
+12. $redact
  
