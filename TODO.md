@@ -11,4 +11,7 @@
 11. $currentDate
 12. $redact
 13. $sort with Aggregate.
+14. $lookup with Aggregate.
+15. $out with Aggregate.
+16. $indexStats with Aggregate.
  
