@@ -10,5 +10,5 @@
 10. $unset
 11. $currentDate
 12. $redact
-13. $sort with Aggregation.
+13. $sort with Aggregate.
  
