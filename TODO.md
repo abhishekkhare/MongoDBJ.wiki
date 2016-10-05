@@ -36,4 +36,11 @@ db.collection.findOneAndReplace() when used with the upsert: true option.
 db.collection.save().
 db.collection.bulkWrite().
 
-28.
+28. comparison operators
+29. $elemMatch
+30. $slice
+31. Sparse Indexes
+32. $type
+33. $exists
+34. Iterate a Cursor in the mongo Shell
+35. 
