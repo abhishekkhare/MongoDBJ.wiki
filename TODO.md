@@ -43,4 +43,12 @@ db.collection.bulkWrite().
 32. $type
 33. $exists
 34. Iterate a Cursor in the mongo Shell
-35. 
+35. Atomicity and Transactions
+36. Update Operators
+37. upsert
+38. db.collection.findOneAndReplace().
+    db.collection.findOneAndUpdate().
+    db.collection.findAndModify().
+    db.collection.save().
+    db.collection.bulkWrite().
+39.
