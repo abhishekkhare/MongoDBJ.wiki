@@ -24,3 +24,16 @@
 24. Aggregation Literal Operators
 25. Date Aggregation Operators
 26. Conditional Aggregation Operators
+27. Additional Methods Insert
+The following methods can also add new documents to a collection:
+
+db.collection.update() when used with the upsert: true option.
+db.collection.updateOne() when used with the upsert: true option.
+db.collection.updateMany() when used with the upsert: true option.
+db.collection.findAndModify() when used with the upsert: true option.
+db.collection.findOneAndUpdate() when used with the upsert: true option.
+db.collection.findOneAndReplace() when used with the upsert: true option.
+db.collection.save().
+db.collection.bulkWrite().
+
+28.
