@@ -18,6 +18,8 @@
     * `db.inventory.find({tags:{$in:["B","C"]}})` - selects all documents where the tags field holds an array with at least one element matching either "B" or "C"
     * `db.inventory.find({tags:{$in:[/^be/,/^sc/]}})` - This query selects all documents in the inventory collection where the tags field holds an array that contains at least one element that starts with either be or sc. **Note** The $in operator can specify matching values using regular expressions of the form /pattern/. You cannot use $regex operator expressions inside an $in.
 
+  * **$nin** - `{field:{$nin:[<value1>,<value2>,...<valueN>]}}` - selects the documents where the field value is not in the specified array or the field does not exist.
 
+* Logical Operator:
 
          
