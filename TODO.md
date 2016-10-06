@@ -1,6 +1,6 @@
 1. WriteResult and  BulkWriteResult
 2. $isolated Operator
-3. bulkWrite()
+3. bulkWrite() -  Bulk Write
 4. Write Concern
 5. $regex
 6. $text
@@ -51,4 +51,6 @@ db.collection.bulkWrite().
     db.collection.findAndModify().
     db.collection.save().
     db.collection.bulkWrite().
-39.
+39. Read Concern
+40. Write Concern
+41. MongoDB CRUD
