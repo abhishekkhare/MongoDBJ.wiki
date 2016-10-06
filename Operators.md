@@ -14,8 +14,9 @@
   * **$lte** - `{<field>:{$lte:<value>}}` - selects the documents where the value of the field is lesser than or equal to (i.e. <=) a specified value (e.g. value.)
   * **$ne** - `{<field>:{$ne:<value>}}` - selects the documents where the value of the field is not equal (i.e. !=) to the specified value. **This includes documents that do not contain the field. NE is exactly opposite of EQ**
   * **$in** - `{field:{$in:[<value1>,<value2>,...<valueN>]}}` - selects the documents where the value of a field equals any value in the specified array.If the field holds an array, then the $in operator selects the documents whose field holds an array that contains at least one element that matches a value in the specified array.
-
-           *  `db.inventory.find({qty:{$in:[5,15]}})` - selects all documents in the inventory collection where the qty field value is either 5 or 15.
+    * `db.inventory.find({qty:{$in:[5,15]}})` - selects all documents in the inventory collection where the qty field value is either 5 or 15.
+    * `db.inventory.find({tags:{$in:["B","C"]}})` - selects all documents where the tags field holds an array with at least one element matching either "B" or "C"
+    * `db.inventory.find({tags:{$in:[/^be/,/^sc/]}})` - This query selects all documents in the inventory collection where the tags field holds an array that contains at least one element that starts with either be or sc. **Note** The $in operator can specify matching values using regular expressions of the form /pattern/. You cannot use $regex operator expressions inside an $in.
 
 
 
