@@ -1,0 +1,22 @@
+1. Comparison Operator:
+   * **$eq** - `{<field>:{$eq:<value>}}` 
+         * `db.inventory.find({qty:{$eq:20}}) same as db.inventory.find({qty:20})` - select all documents where the value of the qty field equals 20
+         * `db.inventory.find({"item.name":{$eq:"ab"}}) same as db.inventory.find({"item.name":"ab"})` - select all documents where the value of the name field in the item document equals "ab".
+         * `db.inventory.find({tags:{$eq:"B"}}) same as db.inventory.find({tags:"B"})` - select all documents where the tags array contains an element with the value "B". **Note:** The query will also match documents where the value of the tags field is the string "B".
+         * `db.inventory.find({tags:{$eq:["A","B"]}}) same as db.inventory.find({tags:["A","B"]} ` - select all documents where the tags array equals exactly the specified array or the tags array contains an element that equals the array ["A","B"]. **Note** - The tags array can have more items, but it should have the array ["A","B"]. So the output will be
+             * Selected: { "_id" : 3, "item" : { "name" : "ij", "code" : "456" }, "qty" : 25, "tags" : [ "A", "B" ] },{ "_id" : 5, "item" : { "name" : "mn", "code" : "000" }, "qty" : 20, "tags" : [ [ "A", "B" ], "C" ] }
+             * Not Selected:{ "_id" : 1, "item" : { "name" : "ab", "code" : "123" }, "qty" : 15, "tags" : [ "A", "B", "C" ] },{ "_id" : 2, "item" : { "name" : "cd", "code" : "123" }, "qty" : 20, "tags" : [ "B" ] },{ "_id" : 4, "item" : { "name" : "xy", "code" : "456" }, "qty" : 30, "tags" : [ "B", "A" ] }
+
+   * **$gt** - `{<field>:{$gt:<value>}}` - selects those documents where the value of the field is greater than (i.e. >) the specified value.
+          * `db.inventory.update({"carrier.fee":{$gt:2}},{$set:{price:9.99}},{multi:true})` - This update() operation will set the value of the price field in all the document found containing the embedded document carrier whose fee field value is greater than 2.
+  * **$gte** - `{<field>:{$gte:<value>}}` - selects the documents where the value of the field is greater than or equal to (i.e. >=) a specified value (e.g. value.)
+  * **$lt** - `{<field>:{$lt:<value>}}` - selects those documents where the value of the field is lesser than (i.e. <) the specified value.
+  * **$lte** - `{<field>:{$lte:<value>}}` - selects the documents where the value of the field is lesser than or equal to (i.e. <=) a specified value (e.g. value.)
+  * **$ne** - `{<field>:{$ne:<value>}}` - selects the documents where the value of the field is not equal (i.e. !=) to the specified value. **This includes documents that do not contain the field. NE is exactly opposite of EQ**
+  * **$in** - `{field:{$in:[<value1>,<value2>,...<valueN>]}}` - selects the documents where the value of a field equals any value in the specified array.If the field holds an array, then the $in operator selects the documents whose field holds an array that contains at least one element that matches a value in the specified array.
+
+           *  `db.inventory.find({qty:{$in:[5,15]}})` - selects all documents in the inventory collection where the qty field value is either 5 or 15.
+
+
+
+         
