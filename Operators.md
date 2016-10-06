@@ -20,6 +20,12 @@
 
   * **$nin** - `{field:{$nin:[<value1>,<value2>,...<valueN>]}}` - selects the documents where the field value is not in the specified array or the field does not exist.
 
-* Logical Operator:
+2. Logical Operator:
+  * **$or** - `{$or:[{<expression1> },{<expression2>},...,{<expressionN>}]}`- operator performs a logical OR operation on an array of two or more <expressions> and selects the documents that satisfy at least one of the <expressions>. 
+    * `db.inventory.find({$or:[{qty:{$lt:20}},{sale:false}]})` - select all documents in the inventory collection where either the qty field value is less than 20 or the sale field value equals false.
+    * **Note** When evaluating the clauses in the $or expression, MongoDB either performs a collection scan or, if all the clauses are supported by indexes, MongoDB performs index scans. That is, for MongoDB to use indexes to evaluate an $or expression, all the clauses in the $or expression must be supported by indexes. Otherwise, MongoDB will perform a collection scan.
+    * **Note** If $or includes a $text query, all clauses in the $or array must be supported by an index. This is because a $text query must use an index, and $or can only use indexes if all its clauses are supported by indexes. If the $text query cannot use an index, the query will return an error.
+
+
 
          
