@@ -25,7 +25,14 @@
     * `db.inventory.find({$or:[{qty:{$lt:20}},{sale:false}]})` - select all documents in the inventory collection where either the qty field value is less than 20 or the sale field value equals false.
     * **Note** When evaluating the clauses in the $or expression, MongoDB either performs a collection scan or, if all the clauses are supported by indexes, MongoDB performs index scans. That is, for MongoDB to use indexes to evaluate an $or expression, all the clauses in the $or expression must be supported by indexes. Otherwise, MongoDB will perform a collection scan.
     * **Note** If $or includes a $text query, all clauses in the $or array must be supported by an index. This is because a $text query must use an index, and $or can only use indexes if all its clauses are supported by indexes. If the $text query cannot use an index, the query will return an error.
-
-
+  * **$and** - `{$and:[{<expression1> },{<expression2>},...,{<expressionN>}]}`- performs a logical AND operation on an array of two or more expressions (e.g. <expression1>, <expression2>, etc.) and selects the documents that satisfy all the expressions in the array. The $and operator uses short-circuit evaluation. If the first expression (e.g. <expression1>) evaluates to false, MongoDB will not evaluate the remaining expressions.
+    * **NOTE** MongoDB provides an implicit AND operation when specifying a comma separated list of expressions. Using an explicit AND with the $and operator is necessary when the same field or operator has to be specified in multiple expressions.
+    * `db.inventory.find({$and:[{price:{$ne:1.99}},{price:{$exists:true}}]}) same as db.inventory.find({price:{$ne:1.99,$exists:true}})`
+    * `db.inventory.find({$and :[{$or:[{price:0.99},{price:1.99}]},{$or:[{sale:true},{qty:{$lt:20}}]}]})`
+  * **$not** - `{field:{$not:{<operator-expression>}}}`- $not performs a logical NOT operation on the specified <operator-expression> and selects the documents that do not match the <operator-expression>. This includes documents that do not contain the field.
+    * `db.inventory.find({price:{$not:{$gt:1.99}}})`
+    * **Note** { $not:{$gt:1.99}} is different from the $lte operator. {$lte:1.99} returns only the documents where price field exists and its value is less than or equal to 1.99.
+    * **Note** Remember that the $not operator only affects other operators and cannot check fields and documents independently. So, use the $not operator for logical disjunctions and the $ne operator to test the contents of fields directly.
+  * **$nor** - `{$nor:[{<expression1>},{<expression2>},... {<expressionN>}]}`- $nor performs a logical NOR operation on an array of one or more query expression and selects the documents that fail all the query expressions in the array.
 
          
