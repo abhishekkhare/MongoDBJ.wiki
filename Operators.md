@@ -1,4 +1,4 @@
-1. Comparison Operator:
+### 1. Comparison Operator:
    * **$eq** - `{<field>:{$eq:<value>}}` 
          * `db.inventory.find({qty:{$eq:20}}) same as db.inventory.find({qty:20})` - select all documents where the value of the qty field equals 20
          * `db.inventory.find({"item.name":{$eq:"ab"}}) same as db.inventory.find({"item.name":"ab"})` - select all documents where the value of the name field in the item document equals "ab".
@@ -20,7 +20,7 @@
 
   * **$nin** - `{field:{$nin:[<value1>,<value2>,...<valueN>]}}` - selects the documents where the field value is not in the specified array or the field does not exist.
 
-2. Logical Operator:
+### 2. Logical Operator:
   * **$or** - `{$or:[{<expression1> },{<expression2>},...,{<expressionN>}]}`- operator performs a logical OR operation on an array of two or more <expressions> and selects the documents that satisfy at least one of the <expressions>. 
     * `db.inventory.find({$or:[{qty:{$lt:20}},{sale:false}]})` - select all documents in the inventory collection where either the qty field value is less than 20 or the sale field value equals false.
     * **Note** When evaluating the clauses in the $or expression, MongoDB either performs a collection scan or, if all the clauses are supported by indexes, MongoDB performs index scans. That is, for MongoDB to use indexes to evaluate an $or expression, all the clauses in the $or expression must be supported by indexes. Otherwise, MongoDB will perform a collection scan.
@@ -35,4 +35,7 @@
     * **Note** Remember that the $not operator only affects other operators and cannot check fields and documents independently. So, use the $not operator for logical disjunctions and the $ne operator to test the contents of fields directly.
   * **$nor** - `{$nor:[{<expression1>},{<expression2>},... {<expressionN>}]}`- $nor performs a logical NOR operation on an array of one or more query expression and selects the documents that fail all the query expressions in the array.
 
-         
+### 3. Element Operators
+  * **$exists** - `{field:{$exists:<boolean>}}`- When <boolean> is true, $exists matches the documents that contain the field, including documents where the field value is null. If <boolean> is false, the query returns only the documents that do not contain the field.
+  * **$type** - ?????
+
