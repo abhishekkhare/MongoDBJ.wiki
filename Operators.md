@@ -41,3 +41,12 @@
   * **$type** - ?????
 
 ### 4. Evaluation Operators
+  * **$mod** - `{field:{$mod:[divisor,remainder]}}`- Select documents where the value of a field divided by a divisor has the specified remainder.
+    * `db.inventory.find({qty:{$mod:[4,0]}})`
+  * **$regex** - ????
+  * **$text** - ????
+  * **$where** - ????
+
+### 4. Array Operators
+  * **$all** - `{field:{$mod:[divisor,remainder]}}`- Select documents where the value of a field divided by a divisor has 
+
