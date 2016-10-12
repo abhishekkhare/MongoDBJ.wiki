@@ -9,6 +9,7 @@
 
    * **$gt** - `{<field>:{$gt:<value>}}` - selects those documents where the value of the field is greater than (i.e. >) the specified value.
           * `db.inventory.update({"carrier.fee":{$gt:2}},{$set:{price:9.99}},{multi:true})` - This update() operation will set the value of the price field in all the document found containing the embedded document carrier whose fee field value is greater than 2.
+
   * **$gte** - `{<field>:{$gte:<value>}}` - selects the documents where the value of the field is greater than or equal to (i.e. >=) a specified value (e.g. value.)
   * **$lt** - `{<field>:{$lt:<value>}}` - selects those documents where the value of the field is lesser than (i.e. <) the specified value.
   * **$lte** - `{<field>:{$lte:<value>}}` - selects the documents where the value of the field is lesser than or equal to (i.e. <=) a specified value (e.g. value.)
@@ -39,3 +40,4 @@
   * **$exists** - `{field:{$exists:<boolean>}}`- When <boolean> is true, $exists matches the documents that contain the field, including documents where the field value is null. If <boolean> is false, the query returns only the documents that do not contain the field.
   * **$type** - ?????
 
+### 4. Evaluation Operators
