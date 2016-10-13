@@ -55,4 +55,10 @@
     * `db.scores.find({results:{$elemMatch:{$gte:80,$lt:85}}}).pretty()` or `db.scores.find({results:{$elemMatch:{$gte:86,$lt:89}}}).pretty()` - at least one element in the array that matches the criteria.
     * `db.scores.find({$and:[{results:{$elemMatch:{$gte:80,$lt:85}}},{results:{$elemMatch:{$gte:86,$lt:89}}}]}).pretty()` -  one element of the array should match criteria 1st and another element of the array should match the 2nd criteria.
     * `db.scores.find({$and:[{results:{$elemMatch:{$gte:80,$lt:85}}},{results:{$elemMatch:{$gte:86,$lt:89}}},{results:{$elemMatch:{$gte:70,$lt:80}}}]}).pretty()` - one element of the array should match criteria 1st, another element of the array should match the 2nd criteria and another element of the array should match the 3rd criteria.
+    * `db.survey.find({results:{$elemMatch:{product:"xyz",score:{$lte:5}}}}).pretty()`
+  * **$size** - `db.collection.find({<field>:{$size:2}});`- The $size operator matches any array with the number of elements specified by the argument.
+    * `db.scores.find({results:{$size:3}}).pretty()` or `db.scores.find({results:{$size:4}}).pretty()`- check results.
+
+### 5. Projection Operators
+
 
