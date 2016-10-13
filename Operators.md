@@ -76,7 +76,8 @@
 * **$meta** - ????
 * **$slice** - `db.collection.find({field:value},{array:{$slice:count}});` - The $slice operator controls the number of items of an array that a query returns. $slice accepts arguments in a number of formats, including negative values and arrays. 
     * Examples: 
-          * `db.inventory.find({},{"tags":{$elemMatch:{$eq:"school"}}}).pretty()` 
-          * `db.inventory.find({},{"tags":{$elemMatch:{$eq:"school"}}}).pretty()` 
-          * `db.inventory.find({},{"tags":{$elemMatch:{$eq:"school"}}}).pretty()` 
+          * `db.posts.find( {}, { comments: { $slice: 5 } } )` - selects the first five items in an array in the comments field. 
+          * `db.posts.find( {}, { comments: { $slice: -5 } } )` - returns the last five items in array. 
+          * `db.posts.find( {}, { comments: { $slice: [ 20, 10 ] } } )` - the query will only return 10 items, after skipping the first 20 items of that array. 
+          * `db.posts.find( {}, { comments: { $slice: [ -20, 10 ] } } )` - This operation returns 10 items as well, beginning with the item that is 20th from the last item of the array. 
 
