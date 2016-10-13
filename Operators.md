@@ -56,9 +56,16 @@
     * `db.scores.find({$and:[{results:{$elemMatch:{$gte:80,$lt:85}}},{results:{$elemMatch:{$gte:86,$lt:89}}}]}).pretty()` -  one element of the array should match criteria 1st and another element of the array should match the 2nd criteria.
     * `db.scores.find({$and:[{results:{$elemMatch:{$gte:80,$lt:85}}},{results:{$elemMatch:{$gte:86,$lt:89}}},{results:{$elemMatch:{$gte:70,$lt:80}}}]}).pretty()` - one element of the array should match criteria 1st, another element of the array should match the 2nd criteria and another element of the array should match the 3rd criteria.
     * `db.survey.find({results:{$elemMatch:{product:"xyz",score:{$lte:5}}}}).pretty()`
-  * **$size** - `db.collection.find({<field>:{$size:2}});`- The $size operator matches any array with the number of elements specified by the argument.
+  * **$size** - `db.collection.find({<field>:{$size:2}})`- The $size operator matches any array with the number of elements specified by the argument.
     * `db.scores.find({results:{$size:3}}).pretty()` or `db.scores.find({results:{$size:4}}).pretty()`- check results.
 
 ### 5. Projection Operators
-
+  * **$** - `db.collection.find({<array>:<value> ...},{"<array>.$":1})` or `db.collection.find({<array.field>:<value>...},{"<array>.$":1})`- The positional $ operator limits the contents of an <array> from the query results to contain only the first element matching the query document. The <array> field being limited must appear in the query document, and the <value> can be documents that contain query operator expressions.
+    * `db.inventory.find({$and:[{tags:"school"},{tags:"book"}]},{"tags.$":1}).pretty()`- the query result has the tags array and the _id field.
+    * `db.inventory.find({$and:[{tags:"school"},{tags:"book"}]},{"tags.$":1,"_id":0}).pretty()`- the query result has the tags array field only.
+    * examples `db.students.find({grades:{$elemMatch:{mean:{$gt:70},grade:{$gt:90}}}},{"grades.$":1})`, `db.students.find({semester:1,grades:{$gte:85}},{"grades.$":1})`
+    * MongoDB requires the following when dealing with projection over arrays:
+         * Only one positional $ operator may appear in the projection document.
+         * Only one array field may appear in the query document.
+         * The query document should only contain a single condition on the array field being projected. Multiple conditions may override each other internally and lead to undefined behavior.
 
