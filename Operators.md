@@ -61,11 +61,18 @@
 
 ### 5. Projection Operators
   * **$** - `db.collection.find({<array>:<value> ...},{"<array>.$":1})` or `db.collection.find({<array.field>:<value>...},{"<array>.$":1})`- The positional $ operator limits the contents of an <array> from the query results to contain only the first element matching the query document. The <array> field being limited must appear in the query document, and the <value> can be documents that contain query operator expressions.
-    * `db.inventory.find({$and:[{tags:"school"},{tags:"book"}]},{"tags.$":1}).pretty()`- the query result has the tags array and the _id field.
-    * `db.inventory.find({$and:[{tags:"school"},{tags:"book"}]},{"tags.$":1,"_id":0}).pretty()`- the query result has the tags array field only.
-    * examples `db.students.find({grades:{$elemMatch:{mean:{$gt:70},grade:{$gt:90}}}},{"grades.$":1})`, `db.students.find({semester:1,grades:{$gte:85}},{"grades.$":1})`
+    * ` db.inventory.find({tags:"school"},{"tags.$":1}).pretty()`- the query result has the tags array and the _id field.
+    * `db.inventory.find({tags:"school"},{"tags.$":1,"_id":0}).pretty()`- the query result has the tags array field only.
+    * examples `db.students.find({grades:{$elemMatch:{mean:{$gt:70},grade:{$gt:90}}}},{"grades.$":1})`, `db.students.find({semester:1,grades:{$gte:85}},{"grades.$":1})`, `db.students.find({grades:{$elemMatch:{mean:{$gte:1},grade:{$gte:1}}}},{"grades.$":1})` - Check Results of queries.
     * MongoDB requires the following when dealing with projection over arrays:
          * Only one positional $ operator may appear in the projection document.
          * Only one array field may appear in the query document.
          * The query document should only contain a single condition on the array field being projected. Multiple conditions may override each other internally and lead to undefined behavior.
+* **$elemMatch** - The $elemMatch operator limits the contents of an <array> field from the query results to contain only the first element matching the $elemMatch condition. The $ operator projects the array elements based on some condition from the query statement.The $elemMatch projection operator takes an explicit condition argument. This allows you to project based on a condition not in the query, or if you need to project based on multiple fields in the array’s embedded documents.
+    * Examples: 
+           * `db.inventory.find({},{"tags":{$elemMatch:{$eq:"school"}}}).pretty()` 
+           * `db.scores.find({},{results:{$elemMatch:{$gte:80,$lt:85}}}).pretty()`
+           * `db.scores.find({},{results:{$elemMatch:{$gte:80,$lt:85}},_id:0}).pretty()`
+* **$meta** - ????
+
 
