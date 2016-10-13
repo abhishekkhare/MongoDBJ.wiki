@@ -48,5 +48,9 @@
   * **$where** - ????
 
 ### 4. Array Operators
-  * **$all** - `{field:{$mod:[divisor,remainder]}}`- Select documents where the value of a field divided by a divisor has 
+  * **$all** - `{<field>:{$all:[<value1>,<value2>...]}}`- The $all operator selects the documents where the value of a field is an array that contains all the specified elements. The $all is equivalent to an $and operation of the specified values.
+    * `db.inventory.find({tags:{$all:["book","school"]}}).pretty()` - If we look at the result, you will see that $all is similar to $and. The resultant array should have both "book" and "school", it can  have other values, but all the values in $all clause should be present. For $and similar query would be `db.inventory.find({$and:[{tags:"school"},{tags:"book"}]}).pretty()`.
+    * Queries that use the $all operator must scan all the documents that match the first element in the $all expression. As a result, even with an index to support the query, the operation may be long running, particularly when the first element in the $all expression is not very selective.
+
+
 
