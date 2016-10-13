@@ -51,6 +51,8 @@
   * **$all** - `{<field>:{$all:[<value1>,<value2>...]}}`- The $all operator selects the documents where the value of a field is an array that contains all the specified elements. The $all is equivalent to an $and operation of the specified values.
     * `db.inventory.find({tags:{$all:["book","school"]}}).pretty()` - If we look at the result, you will see that $all is similar to $and. The resultant array should have both "book" and "school", it can  have other values, but all the values in $all clause should be present. For $and similar query would be `db.inventory.find({$and:[{tags:"school"},{tags:"book"}]}).pretty()`.
     * Queries that use the $all operator must scan all the documents that match the first element in the $all expression. As a result, even with an index to support the query, the operation may be long running, particularly when the first element in the $all expression is not very selective.
-
-
+  * **$elemMatch** - `{<field>:{$elemMatch:{<query1>,<query2>,...}}}`- The $elemMatch operator matches documents that contain an array field with at least one element that matches all the specified query criteria. If you specify only a single <query> condition in the $elemMatch expression, you do not need to use $elemMatch.
+    * `db.scores.find({results:{$elemMatch:{$gte:80,$lt:85}}}).pretty()` or `db.scores.find({results:{$elemMatch:{$gte:86,$lt:89}}}).pretty()` - at least one element in the array that matches the criteria.
+    * `db.scores.find({$and:[{results:{$elemMatch:{$gte:80,$lt:85}}},{results:{$elemMatch:{$gte:86,$lt:89}}}]}).pretty()` -  one element of the array should match criteria 1st and another element of the array should match the 2nd criteria.
+    * `db.scores.find({$and:[{results:{$elemMatch:{$gte:80,$lt:85}}},{results:{$elemMatch:{$gte:86,$lt:89}}},{results:{$elemMatch:{$gte:70,$lt:80}}}]}).pretty()` - one element of the array should match criteria 1st, another element of the array should match the 2nd criteria and another element of the array should match the 3rd criteria.
 
