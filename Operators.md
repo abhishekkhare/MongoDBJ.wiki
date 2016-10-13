@@ -74,5 +74,9 @@
            * `db.scores.find({},{results:{$elemMatch:{$gte:80,$lt:85}}}).pretty()`
            * `db.scores.find({},{results:{$elemMatch:{$gte:80,$lt:85}},_id:0}).pretty()`
 * **$meta** - ????
-
+* **$slice** - `db.collection.find({field:value},{array:{$slice:count}});` - The $slice operator controls the number of items of an array that a query returns. $slice accepts arguments in a number of formats, including negative values and arrays. 
+    * Examples: 
+          * `db.inventory.find({},{"tags":{$elemMatch:{$eq:"school"}}}).pretty()` 
+          * `db.inventory.find({},{"tags":{$elemMatch:{$eq:"school"}}}).pretty()` 
+          * `db.inventory.find({},{"tags":{$elemMatch:{$eq:"school"}}}).pretty()` 
 
