@@ -11,5 +11,23 @@
        * `db.students1.updateMany({},{$rename:{"nmae":"name"}})`
        * `db.students1.update({_id:1},{$rename:{"name.first":"name.fname"}})`
        * `db.students.update({_id:1},{$rename:{'wife':'spouse'}})`
+   * **$setOnInsert** - `db.collection.update(<query>,{$setOnInsert:{<field1>:<value1>,...}},{upsert:true})` - If an update operation with upsert: true results in an insert of a document, then $setOnInsert assigns the specified values to the fields in the document. If the update operation does not result in an insert, $setOnInsert does nothing. To specify a <field> in an embedded document or in an array, use dot notation.
+       * `db.products.update({_id:1},{$set:{item:"apple"},$setOnInsert:{defaultQty:100}},{upsert:true})` - updates the existing document, with the item and defaultQty.
+       * `db.products.update({_id:4},{$set:{item:"apple"},$setOnInsert:{defaultQty:100}},{upsert:true})` - New document is added to the collection with only data as item and defaultQty.
+   * **$set** - `{$set:{<field1>:<value1>,...}}` - The $set operator replaces the value of a field with the specified value. To specify a <field> in an embedded document or in an array, use dot notation. If the field does not exist, $set will add a new field with the specified value, provided that the new field does not violate a type constraint. If you specify a dotted path for a non-existent field, $set will create the embedded documents as needed to fulfill the dotted path to the field. If you specify multiple field-value pairs, $set will update or create each field.
+       * `db.products.update({_id:100},{$set:{quantity:500,details:{model:"14Q3",make:"xyz"},tags:["coats","outerwear","clothing"]}})` -  updates the existing field values.
+       * `db.products.update({_id:100},{$set:{quantity:500,details:{model:"14Q3",make:"xyz",season:"winter"},tags:["coats","outerwear","clothing","fashion"]}})` - adds the new value to the document(season:"winter") and array("fashion").
+       * `db.products.update({_id:100},{$set:{"details.make":"zzz"}})` -  updates using dot notation.
+       * `db.products.update({_id:100 },{$set:{"tags.1":"rain gear","ratings.0.rating": 2}})` - updating array items.
+   * **$unset** - `{$unset:{<field1>:"",...}}` - The $unset operator deletes a particular field. The specified value in the $unset expression (i.e. "") does not impact the operation. To specify a <field> in an embedded document or in an array, use dot notation. If the field does not exist, then $unset does nothing (i.e. no operation). When used with $ to match an array element, $unset replaces the matching element with null rather than removing the matching element from the array. This behavior keeps consistent the array size and element positions.
+   * **$min** - `{$min:{<field1>:<value1>,...}}` - The $min updates the value of the field to a specified value if the specified value is less than the current value of the field.To specify a <field> in an embedded document or in an array, use dot notation. If the field does not exists, the $min operator sets the field to the specified value.
+       * `db.products.update({_id:3},{$min:{"quantity":20,"ratings.0.rating":4}})`
+       * `db.products.update({_id:3},{$min:{"quantity":10}})`
+       * `db.products.update({_id:3},{$min:{"quality":4}})` - field does not exists, it is created with the specified value.
+   * **$max** - `{$max:{<field1>:<value1>,...}}` - The $max operator updates the value of the field to a specified value if the specified value is greater than the current value of the field. If the field does not exists, the $max operator sets the field to the specified value.  
+       * `db.products.update({_id:3},{$max:{"quantity":50,"ratings.0.rating":4}})`
+       * `db.products.update({_id:3},{$max:{"quantity":100}})`
+       * `db.products.update({_id:3},{$max:{"score":40}})` - field does not exists, it is created with the specified value.
+   * **$currentDate** - ?????
 
 
