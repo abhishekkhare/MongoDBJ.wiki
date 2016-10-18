@@ -29,5 +29,4 @@
        * `db.products.update({_id:3},{$max:{"quantity":100}})`
        * `db.products.update({_id:3},{$max:{"score":40}})` - field does not exists, it is created with the specified value.
    * **$currentDate** - ?????
-
-
+2. **Array Update Operators** 
