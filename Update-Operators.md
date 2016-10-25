@@ -30,3 +30,28 @@
        * `db.products.update({_id:3},{$max:{"score":40}})` - field does not exists, it is created with the specified value.
    * **$currentDate** - ?????
 2. **Array Update Operators** 
+   * **$** - `{"<array>.$":value}` - The positional $ operator identifies an element in an array to update without explicitly specifying the position of the element in the array.
+       * the positional $ operator acts as a placeholder for the first element that matches the query document
+       * the array field must appear as part of the query document.
+       * `db.collection.update({<array>:value ...},{<update operator>:{"<array>.$":value}})`
+       * Do not use the positional operator $ with upsert operations because inserts will use the $ as a field name in the inserted document.
+       * `db.students.update({_id: 1,grades: 80 },{$set:{"grades.$":82}})`
+       * The positional $ operator facilitates updates to arrays that contain embedded documents. Use the positional $ operator to access the fields in the embedded documents with the dot notation on the $ operator.
+       * `db.collection.update({<query selector>},{<update operator>:{"array.$.field":value}})`
+   * **$addToSet** - `{$addToSet:{<field1>:<value1>,...}}` - The $addToSet operator adds a value to an array unless the value is already present, in which case $addToSet does nothing to that array. To specify a <field> in an embedded document or in an array, use dot notation.
+       * $addToSet only ensures that there are no duplicate items added to the set and does not affect existing duplicate elements. $addToSet does not guarantee a particular ordering of elements in the modified set. If the field is absent in the document to update, $addToSet creates the array field with the specified value as its element.If the field is not an array, the operation will fail.
+       * If the value is an array, $addToSet appends the whole array as a single element. `{_id:1,letters:["a","b"]}` - `db.test.update({_id: 1},{$addToSet:{letters:["c","d"]}})` - `{_id:1,letters:["a","b",["c","d"]]}`.
+   * **$pop** - `{$pop:{<field>:<-1|1>,...}}` - The $pop operator removes the first or last element of an array. Pass $pop a value of -1 to remove the first element of an array and 1 to remove the last element in an array. The $pop operation fails if the <field> is not an array.If the $pop operator removes the last item in the <field>, the <field> will then hold an empty array.
+   * **$pullAll** - `{$pullAll:{<field1>:[<value1>,<value2>...],...}}` - The $pullAll operator removes all instances of the specified values from an existing array. Unlike the $pull operator that removes elements by specifying a query, $pullAll removes elements that match the listed values.
+   * **$pull** - `{ $pull: { <field1>: <value|condition>, <field2>: <value|condition>, ... } }` - The $pull operator removes from an existing array all instances of a value or values that match a specified condition. If you specify a <condition> and the array elements are embedded documents, $pull operator applies the <condition> as if each array element were a document in a collection. 
+       *If you specify a <condition> and the array elements are embedded documents, $pull operator applies the <condition> as if each array element were a document in a collection. 
+       * If the specified <value> to remove is an array, $pull removes only the elements in the array that match the specified <value> exactly, including order.
+       * If the specified <value> to remove is a document, $pull removes only the elements in the array that have the exact same fields and values. The ordering of the fields can differ.
+       * `db.stores.update({_id:1},{$pull:{fruits:{$in:["apples","oranges"]},vegetables:"carrots"}},{multi:true})`
+       * `db.profiles.update( {_id:1},{$pull:{votes:{$gte:6}}})`
+       * `db.survey.update({$or:[{_id:4},{_id:5}]},{$pull:{results:{score: 8 ,item: "B"}}},{multi: true})`
+
+       
+
+
+
