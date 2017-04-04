@@ -97,7 +97,9 @@ print(tojson(myCar)) => { "make" : "Ford", "model" : "Mustang", "year" : 1969 }
 
 ### Exercises
 - Write a for loop that inserts one million documents in the mongo shell.
+
 ==> for (i=0; i<=1000000; i++) { print(i) }
 
 - Create one collection with a field that contains the _id of documents in second collection. Perform a series of find operations that use the results of a query against the first collection to identify the _ids of documents to retrieve from the second collection.
+
 => TODO - do not understand the question
