@@ -1,1 +1,0 @@
-- MongoDB is Schema less database.
