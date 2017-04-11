@@ -122,4 +122,7 @@ db.people.find()
 </pre>
 
 - The update() method either modifies specific fields in existing documents or replaces an existing document entirely.
-- Update Specific Fields - 
+- Update Specific Fields: If the <update> document contains update operator modifiers, such as those using the $set modifier, then:
+    - The <update> document must contain only update operator expressions.
+    - The update() method updates only the corresponding fields in the document.
+
