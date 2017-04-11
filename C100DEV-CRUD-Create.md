@@ -120,9 +120,36 @@ db.people.find()
 { "_id" : ObjectId("58e69612ffa388d005e98826"), "name" : "abhi", "age" : 37, "profession" : "SE" }
 { "_id" : ObjectId("58e6aec09ba29ad90b9245ce"), "name" : "Andy", "rating" : 1, "score" : 1 }
 </pre>
+[update details](https://docs.mongodb.com/manual/reference/method/db.collection.update/?_ga=1.105939146.818892216.1490746431)
 
-- The update() method either modifies specific fields in existing documents or replaces an existing document entirely.
-- Update Specific Fields: If the <update> document contains update operator modifiers, such as those using the $set modifier, then:
-    - The <update> document must contain only update operator expressions.
-    - The update() method updates only the corresponding fields in the document.
+6 **db.collection.findAndModify()** - can result in an insert if updating and "upsert" is set to true
+<pre>
+db.collection.findAndModify({
+    query: <document>,
+    sort: <document>,
+    remove: <boolean>,
+    update: <document>,
+    new: <boolean>,
+    fields: <document>,
+    upsert: <boolean>,
+    bypassDocumentValidation: <boolean>,
+    writeConcern: <document>,
+    collation: <document>
+});
+</pre>
+- **query** - document - Optional. The selection criteria for the modification. The query field employs the same query selectors as used in the db.collection.find() method. Although the query may match multiple documents, findAndModify() will only select one document to modify.
+- **sort** - document - Optional. Determines which document the operation modifies if the query selects multiple documents. findAndModify() modifies the first document in the sort order specified by this argument.
+- **remove** - boolean - Must specify either the remove or the update field. Removes the document specified in the query field. Set this to true to remove the selected document . The default is false.
+- **update** - document - Must specify either the remove or the update field. Performs an update of the selected document. The update field employs the same update operators or field: value specifications to modify the selected document.
+- **new** - boolean - Optional. When true, returns the modified document rather than the original. The findAndModify() method ignores the new option for remove operations. The default is false.
+- **fields** - document - Optional. A subset of fields to return. The fields document specifies an inclusion of a field with 1, as in: fields: { <field1>: 1, <field2>: 1, ... }. See projection.
+- **upsert** - boolean - Optional. Used in conjuction with the update field. When true, findAndModify() either:
 
+    Creates a new document if no documents match the query. For more details see upsert behavior.
+    Updates a single document that matches the query.
+
+To avoid multiple upserts, ensure that the query fields are uniquely indexed.Defaults to false.
+
+- **maxTimeMS** - integer - Optional. Specifies a time limit in milliseconds for processing the operation.
+
+**Most questions about document creation will involve the db.collection.insert() command.**
