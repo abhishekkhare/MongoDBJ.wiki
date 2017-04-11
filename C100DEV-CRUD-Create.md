@@ -45,7 +45,14 @@ db.products.insert(
 { "_id" : ObjectId("51e0373c6f35bd826f47e9a0"), "item" : "pen", "qty" : 20 }
 { "_id" : ObjectId("51e0373c6f35bd826f47e9a1"), "item" : "eraser", "qty" : 25 }</pre>
 -------------------------------------------------------------------------------------------------------------------------
-2.**db.collection.insertOne(<JSON Document>)** - inserts a single document into a collection.
+2.**db.collection.insertOne(<JSON Document>)** - inserts a single document into a collection. if the collections does not exists, the collection is created and the document is inserted.
+<pre>
+db.moviesScratch.insertOne({ "title": "Rocky", "year": "1976", "imdb": "tt0075148"})
+db.moviesScratch.insertOne({ "_id": "tt0075148", "title": "Rocky", "year": "1976" })
+ db.moviesScratch.find()
+{ "_id" : ObjectId("58ed5db81a05f2dfe97b80fa"), "title" : "Rocky", "year" : "1976", "imdb" : "tt0075148" }
+{ "_id" : "tt0075148", "title" : "Rocky", "year" : "1976" }
+</pre>
 
 <pre>db.inventory.insertOne({ item: "canvas", qty: 100, tags: ["cotton"], size: { h: 28, w: 35.5, uom: "cm"}})</pre>
 
@@ -58,9 +65,178 @@ db.inventory.insertMany([
 ])
 </pre>
 <i>If the collection does not currently exist, insert operations will create the collection.In MongoDB, each document stored in a collection requires a unique _id field that acts as a primary key. If an inserted document omits the _id field, the MongoDB driver automatically generates an ObjectId for the _id field.All write operations in MongoDB are atomic on the level of a single document.<i>
+<pre>
+db.moviesScratch.insertMany(
+    [
+        {
+	    "imdb" : "tt0084726",
+	    "title" : "Star Trek II: The Wrath of Khan",
+	    "year" : 1982,
+	    "type" : "movie"
+        },
+        {
+	    "imdb" : "tt0796366",
+	    "title" : "Star Trek",
+	    "year" : 2009,
+	    "type" : "movie"
+        },
+        {
+	    "imdb" : "tt0084726",
+	    "title" : "Star Trek II: The Wrath of Khan",
+	    "year" : 1982,
+	    "type" : "movie"
+        },
+        {
+	    "imdb" : "tt1408101",
+	    "title" : "Star Trek Into Darkness",
+	    "year" : 2013,
+	    "type" : "movie"
+        },
+        {
+	    "imdb" : "tt0117731",
+	    "title" : "Star Trek: First Contact",
+	    "year" : 1996,
+	    "type" : "movie"
+        }
+    ]
+)
+</pre>
+<i>Insert many works fine because the _id value would be unique, even if the actual document is duplicate</i>
+<pre>
+db.moviesScratch.drop()
+db.moviesScratch.insertMany(
+    [
+        {
+	    "_id" : "tt0084726",
+	    "title" : "Star Trek II: The Wrath of Khan",
+	    "year" : 1982,
+	    "type" : "movie"
+        },
+        {
+	    "_id" : "tt0796366",
+	    "title" : "Star Trek",
+	    "year" : 2009,
+	    "type" : "movie"
+        },
+        {
+	    "_id" : "tt0084726",
+	    "title" : "Star Trek II: The Wrath of Khan",
+	    "year" : 1982,
+	    "type" : "movie"
+        },
+        {
+	    "_id" : "tt1408101",
+	    "title" : "Star Trek Into Darkness",
+	    "year" : 2013,
+	    "type" : "movie"
+        },
+        {
+	    "_id" : "tt0117731",
+	    "title" : "Star Trek: First Contact",
+	    "year" : 1996,
+	    "type" : "movie"
+        }
+    ]
+)
+BulkWriteError({
+	"writeErrors" : [
+		{
+			"index" : 2,
+			"code" : 11000,
+			"errmsg" : "E11000 duplicate key error collection: C100DEV.moviesScratch index: _id_ dup key: { : \"tt0084726\" }",
+			"op" : {
+				"_id" : "tt0084726",
+				"title" : "Star Trek II: The Wrath of Khan",
+				"year" : 1982,
+				"type" : "movie"
+			}
+		}
+	],
+	"writeConcernErrors" : [ ],
+	"nInserted" : 2,
+	"nUpserted" : 0,
+	"nMatched" : 0,
+	"nModified" : 0,
+	"nRemoved" : 0,
+	"upserted" : [ ]
+})
+
+db.moviesScratch.find()
+{ "_id" : "tt0084726", "title" : "Star Trek II: The Wrath of Khan", "year" : 1982, "type" : "movie" }
+{ "_id" : "tt0796366", "title" : "Star Trek", "year" : 2009, "type" : "movie" }
+</pre>
+<i>Two document were inserted before the duplicate was found and the insert process was stopped.</i>
+<pre>
+db.moviesScratch.drop()
+db.moviesScratch.insertMany(
+    [
+        {
+	    "_id" : "tt0084726",
+	    "title" : "Star Trek II: The Wrath of Khan",
+	    "year" : 1982,
+	    "type" : "movie"
+        },
+        {
+	    "_id" : "tt0796366",
+	    "title" : "Star Trek",
+	    "year" : 2009,
+	    "type" : "movie"
+        },
+        {
+	    "_id" : "tt0084726",
+	    "title" : "Star Trek II: The Wrath of Khan",
+	    "year" : 1982,
+	    "type" : "movie"
+        },
+        {
+	    "_id" : "tt1408101",
+	    "title" : "Star Trek Into Darkness",
+	    "year" : 2013,
+	    "type" : "movie"
+        },
+        {
+	    "_id" : "tt0117731",
+	    "title" : "Star Trek: First Contact",
+	    "year" : 1996,
+	    "type" : "movie"
+        }
+    ],
+    {
+        "ordered": false 
+    }
+)
+BulkWriteError({
+	"writeErrors" : [
+		{
+			"index" : 2,
+			"code" : 11000,
+			"errmsg" : "E11000 duplicate key error collection: C100DEV.moviesScratch index: _id_ dup key: { : \"tt0084726\" }",
+			"op" : {
+				"_id" : "tt0084726",
+				"title" : "Star Trek II: The Wrath of Khan",
+				"year" : 1982,
+				"type" : "movie"
+			}
+		}
+	],
+	"writeConcernErrors" : [ ],
+	"nInserted" : 4,
+	"nUpserted" : 0,
+	"nMatched" : 0,
+	"nModified" : 0,
+	"nRemoved" : 0,
+	"upserted" : [ ]
+})
+db.moviesScratch.find()
+{ "_id" : "tt0084726", "title" : "Star Trek II: The Wrath of Khan", "year" : 1982, "type" : "movie" }
+{ "_id" : "tt0796366", "title" : "Star Trek", "year" : 2009, "type" : "movie" }
+{ "_id" : "tt1408101", "title" : "Star Trek Into Darkness", "year" : 2013, "type" : "movie" }
+{ "_id" : "tt0117731", "title" : "Star Trek: First Contact", "year" : 1996, "type" : "movie" }
+</pre>
+<i>Although an insert error has been reported all 4 documents are still inserted into the collections, this happens because of the option <b>"ordered": false</b>, which tells mongoDB to continue with the insert even if an error is encountered</i>
 
 4.**db.collection.save()** - will cause a document to be inserted if the _id is not included, or the _id doesn't match any documents.
-<pre>db.collection.save(
+<prdb.collection.save(
    <document>,
    {
      writeConcern: <document>
