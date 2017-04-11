@@ -24,3 +24,5 @@ How to iterate (e.g., using for or while)
 - **insertOne()**
 - **insertMany()**
 - **insert()**
+- **db.products.save()**
+
