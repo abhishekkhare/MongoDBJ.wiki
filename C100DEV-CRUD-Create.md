@@ -121,4 +121,5 @@ db.people.find()
 { "_id" : ObjectId("58e6aec09ba29ad90b9245ce"), "name" : "Andy", "rating" : 1, "score" : 1 }
 </pre>
 
-
+- The update() method either modifies specific fields in existing documents or replaces an existing document entirely.
+- Update Specific Fields - 
