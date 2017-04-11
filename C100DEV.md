@@ -20,4 +20,7 @@ For the exam, you should know:
 How to assign values to variables in JavaScript
 
 How to iterate (e.g., using for or while)
-
+## Important
+- **insertOne()**
+- **insertMany()**
+- **insert()**
