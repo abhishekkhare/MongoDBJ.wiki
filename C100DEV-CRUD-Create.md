@@ -45,6 +45,31 @@ db.products.insert(
 { "_id" : ObjectId("51e0373c6f35bd826f47e9a0"), "item" : "pen", "qty" : 20 }
 { "_id" : ObjectId("51e0373c6f35bd826f47e9a1"), "item" : "eraser", "qty" : 25 }</pre>
 -------------------------------------------------------------------------------------------------------------------------
+<pre>
+db.products.drop()
+db.products.insert(
+   [
+     { _id: 20, item: "lamp", qty: 50, type: "desk" },
+     { _id: 21, item: "lamp", qty: 20, type: "floor" },
+     { _id: 22, item: "bulk", qty: 100 }
+   ]
+)
+db.products.insert(
+   [
+     { _id: 20, item: "lamp", qty: 50, type: "desk" },
+     { _id: 23, item: "lamp", qty: 20, type: "floor" },
+     { _id: 24, item: "bulk", qty: 100 }
+   ],
+   { ordered: false }
+)
+db.products.find()
+{ "_id" : 20, "item" : "lamp", "qty" : 50, "type" : "desk" }
+{ "_id" : 21, "item" : "lamp", "qty" : 20, "type" : "floor" }
+{ "_id" : 22, "item" : "bulk", "qty" : 100 }
+{ "_id" : 23, "item" : "lamp", "qty" : 20, "type" : "floor" }
+{ "_id" : 24, "item" : "bulk", "qty" : 100 }
+</pre>
+<i>Notice that with ordered false, the operation continues, even if a duplicate _id is found</i>
 2.**db.collection.insertOne(<JSON Document>)** - inserts a single document into a collection. if the collections does not exists, the collection is created and the document is inserted.
 <pre>
 db.moviesScratch.insertOne({ "title": "Rocky", "year": "1976", "imdb": "tt0075148"})
