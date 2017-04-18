@@ -19,14 +19,6 @@
    })
 </pre> - Returns a cursor to documents that have _id as 5 or 507c35dd8fada716c89d0013.
 - db.students.find( { score: { $gt: 0, $lt: 2 } } ) - Returns a cursor for students who have score greater than 0 but less than 2.
-
-
-
-
-
-
-
-
 - **Some Examples**
 <i>Examples of Scalar queries with one or multiple query arguments. Notice that the multiple arguments are implicitly AND</i>
 <pre>
@@ -66,3 +58,59 @@ db.movieDetails.find({"actors":"Jeff Bridges"}).count()
 db.movieDetails.find({"actors.0":"Jeff Bridges"}).count()
 2
 </pre>
+### Comparison Operators
+<pre>
+1. db.movieDetails.find({runtime:{$gt:90}}).pretty()
+2. db.movieDetails.find({runtime:{$gt:90,$lt:120}}).pretty()
+3. db.movieDetails.find({runtime:{$gte:90}}).pretty() [greater than or equal to]
+4. db.movieDetails.find({runtime:{$gte:90,$lte:120}}).pretty() [greater than or equal to "AND" less than and equal to]
+5. db.movieDetails.find({"tomato.meter":{$gte:95},runtime:{$gt:90}}).pretty()
+6. db.movieDetails.find({rated:{$ne:"UNRATED"}}).pretty() [not equal to]
+7. db.movieDetails.find({rated:{$ne:"UNRATED"}}).count()
+2263
+db.movieDetails.find({rated:{$eq:"UNRATED"}}).count()
+32
+db.movieDetails.find().count()
+2295
+8. db.movieDetails.find({rated:{$in:["G","PG"]}},{title:1,rated:1}).pretty()
+9. db.movieDetails.find({rated:{$nin:["G","PG"]}},{title:1,rated:1}).pretty()
+
+</pre>
+<i>Query 1 results in movies which have runtime greater than 90. Query 2 results in movies that have runtime greater than 90 but less than 120. Notice that an "AND" is implicit here.
+
+In Query 5 we are using two different fields each having its own comparison operator. Notice again a , means an implicit "AND. 
+
+Query 6, notice that the $ne results in query that have rated value that is not equal to "UNRATED", but the result will also have documents that do not have the rated field.
+
+Query 8, the , with $in makes the list as "OR". However in Query 9  the , with $nin means "AND".
+</i>
+### Element Operators - deals with the  shape of the document.
+
+- $exists - Matches documents that have the specified field.
+<pre>
+1. db.movieDetails.find({"tomato.meter":{$exists:true}},{title:1,"tomato.meter":1}).pretty()
+2. db.movieDetails.find().count()
+2295
+db.movieDetails.find({"tomato.meter":{$exists:true}}).count()
+362
+db.movieDetails.find({"tomato.meter":{$exists:false}}).count()
+1933
+3. db.movieDetails.find({"tomato.meter":{$exists:false}}).pretty()
+</pre>
+
+- $type - Selects documents if a field is of the specified type.
+<pre>
+1.  db.moviesScratch.find({ _id: { $type: "string" } })
+</pre>
+
+### Logical Operators
+<pre>
+1. db.movieDetails.find({ $or : [{"tomato.meter":{$gt:99} }, {"metacritic":{$gt:95}}]},{title:1,"tomato.meter":1,metacritic:1}).pretty() [$or -  results should have either the tomato meter value greater than 99 or the metacritic value greater than 95]
+2. db.movieDetails.find({ $and : [{"tomato.meter":{$gt:99} }, {"metacritic":{$gt:95}}]},{title:1,"tomato.meter":1,metacritic:1}).pretty()
+3. db.movieDetails.find({"tomato.meter":{$gt:99},"metacritic": { $gt: 95 }},{title:1,"tomato.meter":1,metacritic:1}).pretty()
+4. db.movieDetails.find({$and:[{"metacritic":{$ne:100}}, {"metacritic":{$exists:true}}]},{title:1,metacritic:1}).pretty()
+5. db.movieDetails.find({"tomato.meter":{$not:{$gte:90}}},{title:1,"tomato.meter":1}).pretty() [notice that the syntax for $not is different from $or and $and]
+6. db.movieDetails.find({ $nor : [{"tomato.meter":{$gt:99} }, {"metacritic":{$gt:95}}]},{title:1,"tomato.meter":1,metacritic:1}).pretty() [opposite of $or]
+</pre>
+<i>Query 2 and 3 give the same result since the "AND" operator is implicit. However in some cases it is needed because in a JSON document the key needs to be unique, so incase you are putting multiple querying criteria on the same key of the document, you need to use $and explicitly. see Query 4</i>
+
