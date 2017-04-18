@@ -114,3 +114,32 @@ db.movieDetails.find({"tomato.meter":{$exists:false}}).count()
 </pre>
 <i>Query 2 and 3 give the same result since the "AND" operator is implicit. However in some cases it is needed because in a JSON document the key needs to be unique, so incase you are putting multiple querying criteria on the same key of the document, you need to use $and explicitly. see Query 4</i>
 
+### Regex Operator - ???
+### Array Operator
+- $all	Matches arrays that contain all elements specified in the query.
+<pre>
+1. db.movieDetails.find({ genres: { $all: ["Comedy", "Crime", "Drama"] } },{title:1,genres:1}).pretty()
+2. db.movieDetails.find({ genres: { $all: ["Crime", "Comedy",  "Drama"] } },{title:1,genres:1}).pretty()
+3. db.movieDetails.find({ genres: { $all: ["Crime", "Comedy",  "Drama","Action"] } },{title:1,genres:1}).pretty()
+5. db.movieDetails.find({ genres: { $all: ["Comedy", "Crime"] } },{title:1,genres:1}).pretty()
+
+</pre>
+<i>Query 1 and 2 will give the same result, meaning the order with the $all operator does not matter. Query 3 however expect that the documents should have all 4 including "Action" as value, so the result will be different. Also Query 1 and 5 will have different results. The document array can have more values than listed in $all, however all the elements mentioned in $all should pe present.</i>
+
+- <b>$elemMatch</b>	Selects documents if element in the array field matches all the specified $elemMatch conditions.
+<pre>
+boxOffice: [ { "country": "USA", "revenue": 41.3 },
+             { "country": "Australia", "revenue": 2.9 },
+             { "country": "UK", "revenue": 10.1 },
+             { "country": "Germany", "revenue": 4.3 },
+             { "country": "France", "revenue": 3.5 } ]
+
+db.movieDetails.find({ boxOffice: { country: "UK", revenue: { $gt: 15 } } })
+
+db.movieDetails.find({ boxOffice: {$elemMatch: { country: "UK", revenue: { $gt: 15 } } } })
+</pre>
+- $size	Selects documents if the array field is a specified size.
+<pre>
+1. db.movieDetails.find({ countries: { $size: 1 } },{title:1,countries:1}).pretty()
+</pre>
+
