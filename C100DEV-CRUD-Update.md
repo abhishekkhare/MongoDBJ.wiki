@@ -351,12 +351,92 @@ db.survey.find({_id:1})
 1. db.stores.find()
 { "_id" : 1, "fruits" : [ "apples", "pears", "oranges", "grapes", "bananas" ], "vegetables" : [ "carrots", "celery", "squash", "carrots" ] }
 { "_id" : 2, "fruits" : [ "plums", "kiwis", "oranges", "bananas", "apples" ], "vegetables" : [ "broccoli", "zucchini", "carrots", "onions" ] }
+{ "_id" : 3, "fruits" : [ "apples", "pears", "oranges", "grapes", "bananas" ], "vegetables" : [ "carrots", "celery", "squash", "carrots" ] }
 
+2. db.stores.update({},{$pull:{fruits:{$in:["apples","oranges"]},vegetables:"carrots"}},{multi:true})
+db.stores.find()
+{ "_id" : 1, "fruits" : [ "pears", "grapes", "bananas" ], "vegetables" : [ "celery", "squash" ] }
+{ "_id" : 2, "fruits" : [ "plums", "kiwis", "bananas" ], "vegetables" : [ "broccoli", "zucchini", "onions" ] }
+{ "_id" : 3, "fruits" : [ "pears", "grapes", "bananas" ], "vegetables" : [ "celery", "squash" ] }
 
+3. db.stores.update({_id:3},{$pull:{fruits:{$in:["apples","oranges"]},vegetables:"carrots"}})
+db.stores.find()
+{ "_id" : 1, "fruits" : [ "pears", "grapes", "bananas" ], "vegetables" : [ "celery", "squash" ] }
+{ "_id" : 2, "fruits" : [ "plums", "kiwis", "oranges", "bananas", "apples" ], "vegetables" : [ "broccoli", "zucchini", "carrots", "onions" ] }
+{ "_id" : 3, "fruits" : [ "pears", "grapes", "bananas" ], "vegetables" : [ "celery", "squash" ] }
 
-1. db.stores.update({_id:1},{$pull:{fruits:{$in:["apples","oranges"]},vegetables:"carrots"}},{multi:true})
+4. db.profiles.find()
+{ "_id" : 1, "votes" : [ 3, 5, 6, 7, 7, 8 ] }
+
+5. db.profiles.update( {_id:1},{$pull:{votes:{$gte:6}}})
+db.profiles.find()
+{ "_id" : 1, "votes" : [ 3, 5 ] }
+
+6. db.survey.find()
+{ "_id" : 11, "results" : [ { "item" : "A", "score" : 5 }, { "item" : "B", "score" : 8, "comment" : "Strongly agree" } ] }
+{ "_id" : 22, "results" : [ { "item" : "C", "score" : 8, "comment" : "Strongly agree" }, { "item" : "B", "score" : 4 } ] }
+
+7. db.survey.update({ },{ $pull: { results: { score: 8 , item: "B" } } },{ multi: true })
+db.survey.find()
+{ "_id" : 1, "scores" : [ ] }
+{ "_id" : 11, "results" : [ { "item" : "A", "score" : 5 } ] }
+{ "_id" : 22, "results" : [ { "item" : "C", "score" : 8, "comment" : "Strongly agree" }, { "item" : "B", "score" : 4 } ] }
 
 </pre>
-       * `db.stores.update({_id:1},{$pull:{fruits:{$in:["apples","oranges"]},vegetables:"carrots"}},{multi:true})`
-       * `db.profiles.update( {_id:1},{$pull:{votes:{$gte:6}}})`
-       * `db.survey.update({$or:[{_id:4},{_id:5}]},{$pull:{results:{score: 8 ,item: "B"}}},{multi: true})`
+<i>$pull wiht $elematch - ?????</i>
+
+- **$push** - The $push operator appends a specified value to an array.
+            * If the field is absent in the document to update, $push adds the array field with the value as its element.
+            * If the field is not an array, the operation will fail.
+            * If the value is an array, $push appends the whole array as a single element. To add each element of the value separately, use the $each modifier with $push.
+            * You can use the $push operator with the following modifiers:
+            
+
+- $each - Appends multiple values to the array field.
+- $slice - Limits the number of array elements. Requires the use of the $each modifier.
+- $sort - Orders elements of the array. Requires the use of the $each modifier. $sort is only available when used with both $each and $slice.
+- $position - Specifies the location in the array at which to insert the new elements. Requires the use of the $each modifier. Without the $position modifier, the $push appends the elements to the end of the array.
+
+
+<pre>
+- {$push:{field1: value1, ...}}
+
+1. db.students.find({_id:10})
+{ "_id" : 10, "scores" : [ ] }
+
+2. db.students.update({ _id: 10},{ $push: { scores: 89 } })
+db.students.find({_id:10})
+{ "_id" : 10, "scores" : [ 89 ] }
+
+3. db.students.update({ _id:10},{ $push: { scores: { $each: [ 90, 92, 85 ] } } })
+db.students.find({_id:10})
+{ "_id" : 10, "scores" : [ 89, 90, 92, 85 ] }
+
+4. db.students.find({_id:5})
+{ "_id" : 5, "quizzes" : [ { "wk" : 1, "score" : 10 }, { "wk" : 2, "score" : 8 }, { "wk" : 3, "score" : 5 }, { "wk" : 4, "score" : 6 } ] }
+
+5. db.students.update(
+   { _id: 5 },
+   {
+     $push: {
+       quizzes: {
+          $each: [ { wk: 5, score: 8 }, { wk: 6, score: 7 }, { wk: 7, score: 6 } ],
+          $sort: { score: -1 },
+          $slice: 3
+       }
+     }
+   }
+)
+
+db.students.find({_id:5})
+{ "_id" : 5, "quizzes" : [ { "wk" : 1, "score" : 10 }, { "wk" : 2, "score" : 8 }, { "wk" : 5, "score" : 8 } ] }
+
+</pre>
+
+<i>
+In Query 5 
+<li> the $each modifier to add multiple documents to the quizzes array</li>
+<li> the $sort modifier to sort all the elements of the modified quizzes array by the score field in descending order, and</li>
+<li> the $slice modifier to keep only the first three sorted elements of the quizzes array.</li>
+
+</i>
