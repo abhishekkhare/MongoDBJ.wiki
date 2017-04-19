@@ -431,12 +431,17 @@ db.students.find({_id:10})
 db.students.find({_id:5})
 { "_id" : 5, "quizzes" : [ { "wk" : 1, "score" : 10 }, { "wk" : 2, "score" : 8 }, { "wk" : 5, "score" : 8 } ] }
 
+
+6. db.students.find({_id:10})
+{ "_id" : 10, "scores" : [ 89, 90, 92, 85 ] }
+
+7. db.students.update({_id:10},{$push: {scores: {$each: [ 20, 30 ],$position: 2}}})
+db.students.find({_id:10})
+{ "_id" : 10, "scores" : [ 89, 90, 20, 30, 92, 85 ] }
 </pre>
 
 <i>
 In Query 5 
 <li> the $each modifier to add multiple documents to the quizzes array</li>
 <li> the $sort modifier to sort all the elements of the modified quizzes array by the score field in descending order, and</li>
-<li> the $slice modifier to keep only the first three sorted elements of the quizzes array.</li>
-
-</i>
+<li> the $slice modifier to keep only the first three sorted elements of the quizzes array.</li> </i>
