@@ -5,6 +5,14 @@
           * Know that the _id field is created implicitly if you do not supply one
 
 - Single Field Indexes
+     
+        * Recognize single-field indexes
+        * Know when a single-field index is used (and when it is not)
+               * for .find() queries
+               * for .update() queries
+               * for .remove() queries
+        * Know how to create a single-field index on a field in a subdocument
+
 - Compound Indexes
 - Multikey Indexes
 - Special Indexes
@@ -21,8 +29,11 @@
 In MongoDB the indexes are arranged in the form of B-Tree. Indexing actually slows down the writes but the reads become much faster.
 
 - **Create Index**
-- keys - document - A document that contains the field and value pairs where the field is the index key and the value describes the type of index for that field. For an ascending index on a field, specify a value of 1; for descending index, specify a value of -1.
+
+keys - document - A document that contains the field and value pairs where the field is the index key and the value describes the type of index for that field. For an ascending index on a field, specify a value of 1; for descending index, specify a value of -1.
+
 options - document - Optional. A document that contains a set of options that controls the creation of the index. 
+
 <pre>
 - db.collection.createIndex(keys, options)
 - db.collection.dropIndex(index) [Drops or removes the specified index from a collection.]
