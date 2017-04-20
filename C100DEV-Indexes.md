@@ -43,7 +43,7 @@
 
 In MongoDB the indexes are arranged in the form of B-Tree. Indexing actually slows down the writes but the reads become much faster.
 
-- **Create Index**
+**Create Index**
 
 keys - document - A document that contains the field and value pairs where the field is the index key and the value describes the type of index for that field. For an ascending index on a field, specify a value of 1; for descending index, specify a value of -1.
 
@@ -163,7 +163,8 @@ db.bar.getIndexes()
 <li>if we run Query 2 after Query 4, now it shows "stage" : "IXSCAN", indicating the now the sort used index - 'a_1_b_1'</li>
 </i>
 
-- **Single Indexes**
+**Single Indexes**
+
 <pre>
 1. db.records.find()
 { "_id" : ObjectId("570c04a4ad233577f97dc459"), "score" : 1034, "location" : { "state" : "NY", "city" : "New York" } }
@@ -187,7 +188,8 @@ db.records.find( { location: { city: "New York", state: "NY" } } ).explain()
 <li>You can also create indexes on embedded document as a whole. Query 4 creates an index on the location field as a whole</li>
 </i>
 
-- **Compound Indexes** - MongoDB supports compound indexes, where a single index structure holds references to multiple fields [1] within a collection’s documents.
+
+**Compound Indexes** - MongoDB supports compound indexes, where a single index structure holds references to multiple fields [1] within a collection’s documents.
 
 <pre>
 -  db.collection.createIndex( { field1: type, field2: type2, ... } )
@@ -248,7 +250,8 @@ db.products.dropIndex("stock_1_item_1")
 <li>The order of the fields listed in a compound index is important. Notice that Query 2,3,4 created separate indexes on the coolection</li>
 </i>
 
-- **Multikey Indexes** - To index a field that holds an array value, MongoDB creates an index key for each element in the array. These multikey indexes support efficient queries against array fields. Multikey indexes can be constructed over arrays that hold both scalar values (e.g. strings, numbers) and nested documents. MongoDB automatically creates a multikey index if any indexed field is an array; you do not need to explicitly specify the multikey type.
+
+**Multikey Indexes** - To index a field that holds an array value, MongoDB creates an index key for each element in the array. These multikey indexes support efficient queries against array fields. Multikey indexes can be constructed over arrays that hold both scalar values (e.g. strings, numbers) and nested documents. MongoDB automatically creates a multikey index if any indexed field is an array; you do not need to explicitly specify the multikey type.
 
 - For a compound multikey index, each indexed document can have at most one indexed field whose value is an array. As such, you cannot create a compound multikey index if more than one to-be-indexed field of a document is an array. Or, if a compound multikey index already exists, you cannot insert a document that would violate this restriction.
 
