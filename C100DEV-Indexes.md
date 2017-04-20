@@ -13,8 +13,23 @@
                * for .remove() queries
         * Know how to create a single-field index on a field in a subdocument
 
+- Collection Scans
+
+           * That a "collection scan" happens when every document in the collection must be checked in order to determine the result set of a query
+           * Whether a collection scan will occur, given a query and list of available indexes
+           * Why a collection scan is undesirable
+
 - Compound Indexes
+
+         * What a compound index is
+         * How to use a prefix of a compound index to satisfy queries
+
 - Multikey Indexes
+
+         * How to distinguish multikey indexes from other index types
+         * Restrictions on multikey indexes
+         * How many index keys will be created for a particular document in a multikey index
+
 - Special Indexes
 - Geo Indexes
 - Text Indexes
@@ -37,6 +52,7 @@ options - document - Optional. A document that contains a set of options that co
 <pre>
 - db.collection.createIndex(keys, options)
 - db.collection.dropIndex(index) [Drops or removes the specified index from a collection.]
+db.products.dropIndex("stock_-1_item_-1")
 - db.collection.dropIndexes() [Drops all indexes other than the required index on the _id field.]
 
 
@@ -146,3 +162,110 @@ db.bar.getIndexes()
 <li>if we run Query 2 after Query 3, still it will show COLLSCAN, since the index is created on only on 'a' and the sort uses both 'a' and 'b'</li>
 <li>if we run Query 2 after Query 4, now it shows "stage" : "IXSCAN", indicating the now the sort used index - 'a_1_b_1'</li>
 </i>
+
+- **Single Indexes**
+<pre>
+1. db.records.find()
+{ "_id" : ObjectId("570c04a4ad233577f97dc459"), "score" : 1034, "location" : { "state" : "NY", "city" : "New York" } }
+
+2. db.records.createIndex( { score: 1 } )
+db.records.find( { score: { $gt: 10 } } ).explain()
+
+3. db.records.createIndex( { "location.state": 1 } )
+db.records.find( { "location.state": "CA" } ).explain()
+db.records.find( { "location.city": "Albany", "location.state": "NY" } ).explain()
+
+4. db.records.createIndex( { location: 1 } )
+db.records.find( { location: { city: "New York", state: "NY" } } ).explain()
+
+</pre>
+<i>
+<li>Query 2 creates an ascending index on the score field of the records collection</li>
+<li>a value of 1 specifies an index that orders items in ascending order. A value of -1 specifies an index that orders items in descending order.</li>
+<li>You can create indexes on fields within embedded documents, just as you can index top-level fields in documents. Indexes on embedded fields differ from indexes on embedded documents, which include the full content up to the maximum index size of the embedded document in the index. Instead, indexes on embedded fields allow you to use a “dot notation,” to introspect into embedded documents.</li>
+<li>Query 3 operation creates an index on the location.state</li>
+<li>You can also create indexes on embedded document as a whole. Query 4 creates an index on the location field as a whole</li>
+</i>
+
+- **Compound Indexes** - MongoDB supports compound indexes, where a single index structure holds references to multiple fields [1] within a collection’s documents.
+
+<pre>
+-  db.collection.createIndex( { field1: type, field2: type2, ... } )
+
+1. db.products.find({_id:1001})
+{ "_id" : 1001, "item" : "Banana", "category" : [ "food", "produce", "grocery" ], "location" : "4th Street Store", "stock" : 4, "type" : "cases" }
+
+2. db.products.createIndex( { "item": 1, "stock": 1 } )
+3. db.products.createIndex( { "stock": 1, "item": 1 } )
+4. db.products.createIndex( { "stock": -1, "item": -1 } )
+db.products.getIndexes()
+[
+	{
+		"v" : 1,
+		"key" : {
+			"_id" : 1
+		},
+		"name" : "_id_",
+		"ns" : "m101.products"
+	},
+	{
+		"v" : 1,
+		"key" : {
+			"item" : 1,
+			"stock" : 1
+		},
+		"name" : "item_1_stock_1",
+		"ns" : "m101.products"
+	},
+	{
+		"v" : 1,
+		"key" : {
+			"stock" : 1,
+			"item" : 1
+		},
+		"name" : "stock_1_item_1",
+		"ns" : "m101.products"
+	},
+	{
+		"v" : 1,
+		"key" : {
+			"stock" : -1,
+			"item" : -1
+		},
+		"name" : "stock_-1_item_-1",
+		"ns" : "m101.products"
+	}
+]
+
+5. db.products.find( { item: "Banana" } ).explain() [uses - "indexName" : "item_1_stock_1", since item is the 1st part]
+6 . db.products.find( {stock: { $gt: 5 } } ).explain() [uses - "indexName" : "stock_1_item_1", since stock is the 1st part of the index] 
+7. db.products.dropIndex("stock_-1_item_-1")
+db.products.dropIndex("stock_1_item_1")
+8 . db.products.find( {stock: { $gt: 5 } } ).explain() [uses - COLLSCAN, since no index left which has stock as its 1st part]
+
+</pre>
+<i>
+<li>The order of the fields listed in a compound index is important. Notice that Query 2,3,4 created separate indexes on the coolection</li>
+</i>
+
+- **Multikey Indexes** - To index a field that holds an array value, MongoDB creates an index key for each element in the array. These multikey indexes support efficient queries against array fields. Multikey indexes can be constructed over arrays that hold both scalar values (e.g. strings, numbers) and nested documents. MongoDB automatically creates a multikey index if any indexed field is an array; you do not need to explicitly specify the multikey type.
+
+- For a compound multikey index, each indexed document can have at most one indexed field whose value is an array. As such, you cannot create a compound multikey index if more than one to-be-indexed field of a document is an array. Or, if a compound multikey index already exists, you cannot insert a document that would violate this restriction.
+
+- You cannot specify a multikey index as the shard key index. However, if the shard key index is a prefix of a compound index, the compound index is allowed to become a compound multikey index if one of the other keys (i.e. keys that are not part of the shard key) indexes an array. Compound multikey indexes can have an impact on performance.
+
+- Hashed indexes cannot be multikey.
+- A multikey index cannot support a covered query.
+
+<pre>
+1. db.inventory1.find()
+{ "_id" : 5, "type" : "food", "item" : "aaa", "ratings" : [ 5, 8, 9 ] }
+{ "_id" : 6, "type" : "food", "item" : "bbb", "ratings" : [ 5, 9 ] }
+{ "_id" : 7, "type" : "food", "item" : "ccc", "ratings" : [ 9, 5, 8 ] }
+{ "_id" : 8, "type" : "food", "item" : "ddd", "ratings" : [ 9, 5 ] }
+{ "_id" : 9, "type" : "food", "item" : "eee", "ratings" : [ 5, 9, 5 ] }
+
+2. db.inventory1.find( { ratings: [ 5, 9 ] } ).explain()
+3. 
+
+</pre>
