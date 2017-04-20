@@ -30,6 +30,41 @@
          * Restrictions on multikey indexes
          * How many index keys will be created for a particular document in a multikey index
 
+- Sorting with Indexes
+
+         * How to sort with an index
+         * How to use a compound index to both filter and sort
+         * How to perform a compound sort using a compound index
+         * When an index will or will not work for a compound sort
+
+- The .explain() Methods
+
+         * How to create an Explainable object with db.collection.explain() and use it to explain a cursor
+         * How to explain a cursor with cursor.explain()
+         * The three verbosity settings of explain plans, and what they offer.
+         * How to read each type of explain plan to determine things such as:
+         * How many documents were returned by the query
+         * How many documents were read by the query
+         * How many index entries were viewed by the query
+         * Which index was used by the query
+         * When a collection scan occurs
+         * How many index entries were viewed during the query
+         * Which shards were involved in the query for a sharded collection
+         * How to recognize that a query is covered
+         * Whether or not an index was used to sort the query
+         * How long the query took (or was estimated to take)
+         * Which types of queries can use an index (.find(), .update(), .remove())
+
+- Selecting an Index
+
+         * How an index is chosen when multiple indexes may work
+         * When the query optimizer is re-run
+
+- Covered Queries
+
+         * Why covered queries are good for performance
+         * How to recognize that a covered query has happened in an explain plan
+
 - Special Indexes
 - Geo Indexes
 - Text Indexes
@@ -361,3 +396,112 @@ db.products.dropIndex("stock_1_item_1")
 ["ratings" : ["[5.0, 5.0]","[[ 5.0, 9.0 ], [ 5.0, 9.0 ]]"]]. Then, MongoDB retrieves these documents and filters for documents whose ratings array equals the query array [ 5, 9 ].</li>
 <li>The compound multikey index can support queries with predicates that include both indexed fields as well as predicates that include only the index prefix "stock.size". The compound multikey index can also support sort operations</li>
 </i>
+
+**Sorting with Indexes**
+
+- If an ascending or a descending index is on a single field, the sort operation on the field can be in either direction.
+- You can specify a sort on all the keys of the index or on a subset; however, the sort keys must be listed in the same order as they appear in the index. For example, an index key pattern { a: 1, b: 1 } can support a sort on { a: 1, b: 1 } but not on { b: 1, a: 1 }.
+- For a query to use a compound index for a sort, the specified sort direction for all keys in the cursor.sort() document must match the index key pattern or match the inverse of the index key pattern. For example, an index key pattern { a: 1, b: -1 } can support a sort on { a: 1, b: -1 } and { a: -1, b: 1 } but not on { a: -1, b: -1 } or {a: 1, b: 1}.
+- <u>An index can support sort operations on a non-prefix subset of the index key pattern. To do so, the query must include equality conditions on all the prefix keys that precede the sort keys. </u>
+
+A collection data has the following index:{ a: 1, b: 1, c: 1, d: 1 }
+
+The following operations can use the index to get the sort order:
+
+- db.data.find( { a: 5 } ).sort( { b: 1, c: 1 } ) 	{ a: 1 , b: 1, c: 1 }
+- db.data.find( { b: 3, a: 4 } ).sort( { c: 1 } ) 	{ a: 1, b: 1, c: 1 }
+- db.data.find( { a: 5, b: { $lt: 3} } ).sort( { b: 1 } ) 	{ a: 1, b: 1 }
+
+<u>As the last operation shows, only the index fields preceding the sort subset must have the equality conditions in the query document; the other index fields may specify other conditions. If the query does not specify an equality condition on an index prefix that precedes or overlaps with the sort specification, the operation will not efficiently use the index. </u>
+
+**The .explain() Methods**
+- **cursor.explain(verbosity)** - Provides information on the query plan for the db.collection.find() method.
+- verbose: 
+       * queryPlanner - Default mode - MongoDB runs the query optimizer to choose the winning plan for the operation under evaluation. cursor.explain() returns the queryPlanner information for the evaluated method.
+       * executionStats - MongoDB runs the query optimizer to choose the winning plan, executes the winning plan to completion, and returns statistics describing the execution of the winning plan.
+       * allPlansExecution - MongoDB runs the query optimizer to choose the winning plan and executes the winning plan to completion. In "allPlansExecution" mode, MongoDB returns statistics describing the execution of the winning plan as well as statistics for the other candidate plans captured during plan selection.
+
+- **db.collection.explain(verbosity)**
+       * Returns information on the query plan for the following operations: aggregate(); count(); distinct(); find(); group(); remove(); and update() methods. The second choice is introduced because some methods like count, do not return a cursor.
+- The explain() method in any case does not actually commit a data modification query
+- **Explain Results**
+
+Stages are descriptive of the operation; e.g.
+
+    COLLSCAN for a collection scan
+    IXSCAN for scanning index keys
+    FETCH for retrieving documents
+    SHARD_MERGE for merging results from shard
+
+<pre>
+- create a collection as below:
+for ( i = 0; i < 100; i++) {
+  for ( j = 0; j < 100; j++) {
+    x=[];
+    for ( k = 0; k < 100; k++) {
+      x.push({a:i,b:j,c:k,_id:(100*100*i+100*j+k)});
+    }
+    db.example.insert(x);
+  }
+}
+
+1. db.example.count()
+1000000
+
+2. db.example.find({a:1})
+3. db.example.find({a:1,b:2})
+4. db.example.createIndex({a:1,b:1}) [create index on a and b]
+5. db.example.createIndex({b:1}) [create index just on b]
+6. db.example.getIndexes() [see this]
+7. var exp = db.example.explain()
+8. exp.help() [see this]
+9. exp.count() [see this]
+10. exp.find({a:12,b:88}).sort({b:1}) [see this and focus on winningPlan- stage,keyPattern,indexName,direction]
+11. exp.find({a:12,b:88}).sort({b:-1}) [see this and focus on winningPlan- stage,keyPattern,indexName,direction]
+12. same as 10 would be db.example.find({a:12,b:88}).sort({b:1}).explain()
+13. exp.find({c:200}) [uses COLLSCAN since no index on c]
+14. var exp = db.example.explain("executionStats")
+15. exp.find({a:12,b:88}).sort({b:1}) [see this and focus on executionStats- nReturned,executionTimeMillis,totalKeysExamined,totalDocsExamined]
+16. db.example.dropIndex({a:1,b:1})
+17. exp.find({a:12,b:88}).sort({b:1}) [see this and focus on executionStats- nReturned,executionTimeMillis,totalKeysExamined,totalDocsExamined]
+18. db.example.dropIndex({b:1})
+19. exp.find({a:12,b:88}).sort({b:1}) [see this and focus on executionStats- nReturned,executionTimeMillis,totalKeysExamined,totalDocsExamined]
+20. db.example.createIndex({a:1,b:1})
+21. db.example.createIndex({b:1})
+23. var exp = db.example.explain("allPlansExecution")
+24. repeat query from 15 to 19. [as soon as it sees that using the index b needs more reads(101), it ignores it since it knows it can use a_1_b_1 index, since in that case it needs only scan 100 documents.
+</pre>
+
+**Selecting an Index**
+[Choosing an Index](https://university.mongodb.com/videos/y/JyQlxDc549c)
+[Efficiency of Index Use](https://university.mongodb.com/videos/y/JJmIf0pn100)
+[Query Plans](https://docs.mongodb.com/manual/core/query-plans/?_ga=1.173575146.818892216.1490746431)
+
+**Covered Queries**
+A covered query is a query that can be satisfied entirely using an index and does not have to examine any documents. An index covers a query when both of the following apply:
+
+    all the fields in the query are part of an index, and
+    all the fields returned in the results are in the same index.
+
+An index cannot cover a query if:
+
+    any of the indexed fields in any of the documents in the collection includes an array. If an indexed field is an array, the index becomes a multi-key index and cannot support a covered query.
+
+    any of the indexed fields in the query predicate or returned in the projection are fields in embedded documents.
+
+<pre>
+1. db.example.find({a:12,b:88}).sort({b:1}).explain("executionStats") 
+["nReturned" : 100,
+		"executionTimeMillis" : 6,
+		"totalKeysExamined" : 100,
+		"totalDocsExamined" : 100,
+]
+2. db.example.find({a:12,b:88},{_id:0,a:1,b:1}).sort({b:1}).explain("executionStats") 
+["nReturned" : 100,
+		"executionTimeMillis" : 0,
+		"totalKeysExamined" : 100,
+		"totalDocsExamined" : 0,
+]
+
+</pre>
+<i>The query 2 is a covered query since the "totalDocsExamined" is 0 and the entire query can be executed using indexes only. Notice everything including (search, sort and projection should have only indexed keys)</i>
