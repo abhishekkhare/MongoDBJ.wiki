@@ -259,13 +259,102 @@ db.products.dropIndex("stock_1_item_1")
 
 <pre>
 1. db.inventory1.find()
-{ "_id" : 5, "type" : "food", "item" : "aaa", "ratings" : [ 5, 8, 9 ] }
+{ "_id" : 5, "type" : "food", "item" : "aaa", "ratings" : [ 5, 8, 9 ] } 
 { "_id" : 6, "type" : "food", "item" : "bbb", "ratings" : [ 5, 9 ] }
 { "_id" : 7, "type" : "food", "item" : "ccc", "ratings" : [ 9, 5, 8 ] }
 { "_id" : 8, "type" : "food", "item" : "ddd", "ratings" : [ 9, 5 ] }
 { "_id" : 9, "type" : "food", "item" : "eee", "ratings" : [ 5, 9, 5 ] }
 
-2. db.inventory1.find( { ratings: [ 5, 9 ] } ).explain()
-3. 
+2. db.inventory1.find( { ratings: [ 5, 9 ] } ).explain() [COLLSCAN]
+3. db.inventory1.createIndex( { ratings: 1 } ) 
+4. db.inventory1.find()
+{ "_id" : 5, "type" : "food", "item" : "aaa", "ratings" : [ 5, 8, 9 ] }  
+{ "_id" : 6, "type" : "food", "item" : "bbb", "ratings" : [ 5, 9 ] }
+{ "_id" : 7, "type" : "food", "item" : "ccc", "ratings" : [ 9, 5, 8 ] }
+{ "_id" : 8, "type" : "food", "item" : "ddd", "ratings" : [ 9, 5 ] }
+{ "_id" : 9, "type" : "food", "item" : "eee", "ratings" : [ 5, 9, 5 ] }
+[Index 5 points to document with _id 5,6,7,8 and 9] [Index 8  points to documents with _id 5 and 7] [Index 9 points to document with _id 5,6,7,8,9]
 
+5. db.inventory1.find( { ratings: [ 5, 9 ] } ).explain() ["stage" : "IXSCAN" - "indexName" : "ratings_1"]
+6. db.inventory1.find( { ratings: [ 9,5,8 ] } ).explain() [try it]
+7. db.inventory2.find().pretty()
+{
+	"_id" : 1,
+	"item" : "abc",
+	"stock" : [
+		{
+			"size" : "S",
+			"color" : "red",
+			"quantity" : 25
+		},
+		{
+			"size" : "S",
+			"color" : "blue",
+			"quantity" : 10
+		},
+		{
+			"size" : "M",
+			"color" : "blue",
+			"quantity" : 50
+		}
+	]
+}
+{
+	"_id" : 2,
+	"item" : "def",
+	"stock" : [
+		{
+			"size" : "S",
+			"color" : "blue",
+			"quantity" : 20
+		},
+		{
+			"size" : "M",
+			"color" : "blue",
+			"quantity" : 5
+		},
+		{
+			"size" : "M",
+			"color" : "black",
+			"quantity" : 10
+		},
+		{
+			"size" : "L",
+			"color" : "red",
+			"quantity" : 2
+		}
+	]
+}
+{
+	"_id" : 3,
+	"item" : "ijk",
+	"stock" : [
+		{
+			"size" : "M",
+			"color" : "blue",
+			"quantity" : 15
+		},
+		{
+			"size" : "L",
+			"color" : "blue",
+			"quantity" : 100
+		},
+		{
+			"size" : "L",
+			"color" : "red",
+			"quantity" : 25
+		}
+	]
+}
+8. db.inventory2.createIndex( { "stock.size": 1, "stock.quantity": 1 } )
+9. db.inventory2.find( { "stock.size": "M" } ).explain() [see this - IXSCAN]
+10. db.inventory2.find( { "stock.size": "S", "stock.quantity": { $gt: 20 } } ).explain()  [see this - IXSCAN]
+11. db.inventory2.find( {"stock.quantity": { $gt: 20 } } ).explain() [see this - COLLSCAN, because the index is defined as - stock.size_1_stock.quantity_1]
+12. db.inventory2.find( { "stock.size": "M" } ).sort( { "stock.quantity": 1 } ) [?????]
+13. db.inventory2.find( ).sort( { "stock.size": 1, "stock.quantity": 1 } ).pretty() [?????]
 </pre>
+<i>
+<li>In Query 5 - MongoDB can use the multikey index to find documents that have 5 at any position in the ratings array. 
+["ratings" : ["[5.0, 5.0]","[[ 5.0, 9.0 ], [ 5.0, 9.0 ]]"]]. Then, MongoDB retrieves these documents and filters for documents whose ratings array equals the query array [ 5, 9 ].</li>
+<li>The compound multikey index can support queries with predicates that include both indexed fields as well as predicates that include only the index prefix "stock.size". The compound multikey index can also support sort operations</li>
+</i>
