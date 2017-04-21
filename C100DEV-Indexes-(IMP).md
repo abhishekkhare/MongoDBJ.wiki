@@ -65,6 +65,11 @@
          * Why covered queries are good for performance
          * How to recognize that a covered query has happened in an explain plan
 
+- Indexing Strategies
+
+         * How to create an index that supports a query that sorts on one field, queries for an exact match on a second field, and does a range query on a third field
+         * When an index can be used to sort for a particular query
+         * How selective queries are and how much they are likely to benefit from an index
 - Special Indexes
 - Geo Indexes
 - Text Indexes
@@ -505,3 +510,7 @@ An index cannot cover a query if:
 
 </pre>
 <i>The query 2 is a covered query since the "totalDocsExamined" is 0 and the entire query can be executed using indexes only. Notice everything including (search, sort and projection should have only indexed keys)</i>
+
+**Indexing Strategies**
+
+
