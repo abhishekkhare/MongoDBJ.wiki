@@ -91,9 +91,39 @@
          * How many index keys you will have for a sparse index on a small collection
          * When a sparse index would not automatically be used (ie, for sorting)
 
-- Special Indexes
-- Geo Indexes
+
+- TTL Indexes
+
+         * How to create a TTL index
+         * How to recognize a TTL index in the output of db.collection.getIndexes()
+         * And recognize the time before deletion occurs
+         * Know when deletion of documents will definitely not occur, and when it may occur
+
+- Background Index Creation
+
+         * How to create background indexes
+         * What operations can occur if an index is created in the background rather than foreground
+         * How the time required to build a background index differs from the time required to build an index in the foreground
+         * How using a background index will differ from using an index built in the foreground (hint: you use them the same way)
+
+- Regex on String Fields and Indexes
+
+         * How standard indexes behave with strings fields (as compared to text indexes)
+         * How to use indexes most efficiently by anchoring the regex on the left
+
 - Text Indexes
+         * How to build a text index
+         * How to use a text index to query
+         * How to sort results by text score
+- 2d and 2dSphere Indexes
+
+         * How to create 2dsphere indexes
+         * How to create geoJSON points for a 2dsphere indexed field in MongoDB
+         * How to query for geoJSON points:
+                  * Within a circle
+                  * Near a point
+                  * Within a polygon
+
 ### Know the options you can have for an index
 - TTL
 - Sparse
@@ -578,3 +608,47 @@ db.collection.insert( { a: [ { b: 5 }, { b: 5 } ] } )
 **Sparse Indexes**
 - Sparse Index cannot be used for Sort.
 - Sparse Index uses less space.
+- Sparse indexes only contain entries for documents that have the indexed field, even if the index field contains a null value. The index skips over any document that is missing the indexed field. The index is “sparse” because it does not include all documents of a collection. By contrast, non-sparse indexes contain all documents in a collection, storing null values for those documents that do not contain the indexed field. If a sparse index would result in an incomplete result set for queries and sort operations, MongoDB will not use that index unless a hint() explicitly specifies the index.
+<pre>
+db.addresses.createIndex( { "xmpp_id": 1 }, { sparse: true } )
+</pre>
+
+[Sparse Indexes](https://docs.mongodb.com/manual/core/index-sparse)
+
+**TTL Indexes**
+- TTL indexes are special single-field indexes that MongoDB can use to automatically remove documents from a collection after a certain amount of time or at a specific clock time. 
+- db.eventlog.createIndex( { "lastModifiedDate": 1 }, { expireAfterSeconds: 3600 } )
+- TTL indexes expire documents after the specified number of seconds has passed since the indexed field value; i.e. the expiration threshold is the indexed field value plus the specified number of seconds.
+- TTL indexes expire documents after the specified number of seconds has passed since the indexed field value; i.e. the expiration threshold is the indexed field value plus the specified number of seconds. If the field is an array, and there are multiple date values in the index, MongoDB uses lowest (i.e. earliest) date value in the array to calculate the expiration threshold.
+- [TTL Indexes](https://docs.mongodb.com/manual/core/index-ttl)
+- [Expire Data from Collections by Setting TTL](https://docs.mongodb.com/manual/tutorial/expire-data/)
+
+
+**Background Index Creation**
+- [Index Build Operations](https://docs.mongodb.com/manual/core/index-creation/)
+
+**Regex on String Fields and Indexes** - **????***
+
+**Text Indexes** 
+- MongoDB provides text indexes to support text search queries on string content. text indexes can include any field whose value is a string or an array of string elements.
+- When creating a text index on multiple fields, you can also use the wildcard specifier ($**). With a wildcard text index, MongoDB indexes every field that contains string data for each document in the collection. 
+-This index allows for text search on all fields with string content. Such an index can be useful with highly unstructured data if it is unclear which fields to include in the text index or for ad-hoc querying.
+- [Text Search](https://university.mongodb.com/videos/y/UlleLqZQYVo)
+
+<pre>
+db.reviews.createIndex( { comments: "text" } )
+
+db.reviews.createIndex(
+   {
+     subject: "text",
+     comments: "text"
+   }
+ )
+
+db.collection.createIndex( { "$**": "text" } )
+
+</pre>
+
+**2d and 2dSphere Indexes** - **????**
+
+
