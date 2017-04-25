@@ -574,6 +574,7 @@ db.collection.insert( { a: [ { b: 5 }, { b: 5 } ] } )
 <li>If a document does not have a value for the indexed field in a unique index, the index will store a null value for this document. Because of the unique constraint, MongoDB will only permit one document that lacks the indexed field. If there is more than one document without a value for the indexed field or is missing the indexed field, the index build will fail with a duplicate key error.</li>
 </i>
 
+
 **Sparse Indexes**
 - Sparse Index cannot be used for Sort.
 - Sparse Index uses less space.
