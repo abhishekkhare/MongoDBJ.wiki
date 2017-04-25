@@ -573,7 +573,7 @@ db.collection.insert( { a: [ { b: 5 }, { b: 5 } ] } )
 <li>(Query 1)The unique constraint applies to separate documents in the collection. That is, the unique index prevents separate documents from having the same value for the indexed key, but the index does not prevent a document from having multiple elements or embedded documents in an indexed array from having the same value. In the case of a single document with repeating values, the repeated value is inserted into the index only once.</li>
 <li>If a document does not have a value for the indexed field in a unique index, the index will store a null value for this document. Because of the unique constraint, MongoDB will only permit one document that lacks the indexed field. If there is more than one document without a value for the indexed field or is missing the indexed field, the index build will fail with a duplicate key error.</li>
 </i>
-
+<br>
 
 **Sparse Indexes**
 - Sparse Index cannot be used for Sort.
