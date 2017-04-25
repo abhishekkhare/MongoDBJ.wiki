@@ -70,6 +70,27 @@
          * How to create an index that supports a query that sorts on one field, queries for an exact match on a second field, and does a range query on a third field
          * When an index can be used to sort for a particular query
          * How selective queries are and how much they are likely to benefit from an index
+
+- Effect of Indexes on Write Performance
+
+         * Why indexes can slow down write operations
+         * Why document growth is a problem in MMAPv1 for indexes
+         * Why update and delete operations can either benefit or suffer in performance due to indexes (but usually benefit)
+
+- Unique Indexes
+
+         * How to create a unique index
+         * How to recognize a unique index from the db.collection.getIndexes() command
+         * What happens when you try to insert a document with a value that matches an existing document for a unique indexed field
+         * How unique compound indexes work
+         * What happens if you try to create a unique index on a collection that already contains documents with non-unique values for the unique field(s)
+
+- Sparse Indexes
+
+         * How to create a sparse index
+         * How many index keys you will have for a sparse index on a small collection
+         * When a sparse index would not automatically be used (ie, for sorting)
+
 - Special Indexes
 - Geo Indexes
 - Text Indexes
@@ -512,5 +533,47 @@ An index cannot cover a query if:
 <i>The query 2 is a covered query since the "totalDocsExamined" is 0 and the entire query can be executed using indexes only. Notice everything including (search, sort and projection should have only indexed keys)</i>
 
 **Indexing Strategies**
+- The best indexes for your application must take a number of factors into account, including the kinds of queries you expect, the ratio of reads to writes, and the amount of free memory on your system.
+- Generally, MongoDB only uses one index to fulfill most queries. However, each clause of an $or query may use a different index, and starting in 2.6, MongoDB can use an intersection of multiple indexes.
+- *Create Indexes to Support Your Queries* - An index supports a query when the index contains all the fields scanned by the query. Creating indexes that supports queries results in greatly increased query performance.An index supports a query when the index contains all the fields scanned by the query. The query scans the index and not the collection. Creating indexes that support queries results in greatly increased query performance.
+- *Use Indexes to Sort Query Results* - To support efficient queries, use the strategies here when you specify the sequential order and sort order of index fields. In MongoDB, sort operations can obtain the sort order by retrieving documents based on the ordering in an index. If the query planner cannot obtain the sort order from an index, it will sort the results in memory. Sort operations that use an index often have better performance than those that do not use an index. In addition, sort operations that do not use an index will abort when they use 32 megabytes of memory.If an ascending or a descending index is on a single field, the sort operation on the field can be in either direction.You can specify a sort on all the keys of the index or on a subset; however, the sort keys must be listed in the same order as they appear in the index. If the sort keys correspond to the index keys or an index prefix, MongoDB can use the index to sort the query results. A prefix of a compound index is a subset that consists of one or more keys at the start of the index key pattern.An index can support sort operations on a non-prefix subset of the index key pattern. To do so, the query must include equality conditions on all the prefix keys that precede the sort keys. Its best to avoid in-memory sorts.
+- *Ensure Indexes Fit in RAM* - When your index fits in RAM, the system can avoid reading the index from disk and you get the fastest processing.
+- *Create Queries that Ensure Selectivity* - Selectivity is the ability of a query to narrow results using the index. Selectivity allows MongoDB to use the index for a larger portion of the work associated with fulfilling the query.Selectivity is the ability of a query to narrow results using the index. Effective indexes are more selective and allow MongoDB to use the index for a larger portion of the work associated with fulfilling the query. To ensure selectivity, write queries that limit the number of possible documents with the indexed field. Write queries that are appropriately selective relative to your indexed data.
+- *Optimize Query Performance* - 
+
+              * Create Indexes to Support Queries
+              * Limit the Number of Query Results to Reduce Network Demand, use .limit()
+              * Use Projections to Return Only Necessary Data (Covered Query)
+              * Use $hint to Select a Particular Index
+              * Use the Increment Operator to Perform Operations Server-Side ($inc)
 
 
+**Effect of Indexes on Write Performance**
+
+Insert - Slower
+Update - Situational - It will speed the find and if no key is modified, it might actually be faster, but if key is updated, it might be slower.
+Delete - Situational - It will speed the find, however deletion of key might make it slower.
+
+[Write Operation Performance](https://docs.mongodb.com/manual/core/write-performance/)
+
+**Unique Indexes**
+<pre>
+db.collection.createIndex( <key and index type specification>, { unique: true } )
+
+db.members.createIndex( { "user_id": 1 }, { unique: true } )
+
+db.members.createIndex( { groupNumber: 1, lastname: 1, firstname: 1 }, { unique: true } )
+
+1. db.collection.createIndex( { "a.b": 1 }, { unique: true } )
+db.collection.insert( { a: [ { b: 5 }, { b: 5 } ] } )
+</pre>
+<i>
+<li>MongoDB cannot create a unique index on the specified index field(s) if the collection already contains data that would violate the unique constraint for the index.
+</li>
+<li>(Query 1)The unique constraint applies to separate documents in the collection. That is, the unique index prevents separate documents from having the same value for the indexed key, but the index does not prevent a document from having multiple elements or embedded documents in an indexed array from having the same value. In the case of a single document with repeating values, the repeated value is inserted into the index only once.</li>
+<li>If a document does not have a value for the indexed field in a unique index, the index will store a null value for this document. Because of the unique constraint, MongoDB will only permit one document that lacks the indexed field. If there is more than one document without a value for the indexed field or is missing the indexed field, the index build will fail with a duplicate key error.</li>
+</i>
+
+**Sparse Indexes**
+- Sparse Index cannot be used for Sort.
+- Sparse Index uses less space.
