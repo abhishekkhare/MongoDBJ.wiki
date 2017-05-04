@@ -68,5 +68,72 @@
 - How to create a view
 - What you can build a view on
 
+- We cannot write to a view, if we try we will get an error.
+- you cannot rename a view, its immutable.
+- Some of the things that you can't do with a veiw:
+            * MapReduce
+            * $Text queries
+            * Handful of Projections Operators like $(positional dollar),$slice,$elematch and $meta.
+- Views are Readonly, they do not actually contain any document.
+- If you write to the source collection, the view will show the changes to the collection.
+- No space is used by the views, except for a new document in the system.views collection, which contains the view definition.
+-  Uses of a view.
+            * Security: you can restrict who sees what, by limiting the data(fields) from the source collection into the view.
+            * Simplify: if you plan to use a query quite frequently, you can define it as a view.
+- We can drop a view by using the db.viewname.drop() command, it simply removes the corresponding document from the system.views collection.
+- If the source collection is dropped , the view would still exist, it would simply consider the source collection to be empty. If the source collection is repopulated, the view will reflect that.
+- An index can't be created directly on a view.
+- We can use explain() to find what the view does.
+- The source of a view can be another view.
+<pre>
+db.createView(<view>, <source>, <pipeline>, <collation> )
+Query1:
+db.surveys.find().pretty()
+{
+	"_id" : 1,
+	"empNumber" : "abc123",
+	"feedback" : {
+		"management" : 3,
+		"environment" : 3
+	},
+	"department" : "A"
+}
+{
+	"_id" : 2,
+	"empNumber" : "xyz987",
+	"feedback" : {
+		"management" : 2,
+		"environment" : 3
+	},
+	"department" : "B"
+}
+{
+	"_id" : 3,
+	"empNumber" : "ijk555",
+	"feedback" : {
+		"management" : 3,
+		"environment" : 4
+	},
+	"department" : "A"
+}
+
+Query2: db.createView("managementFeedback","surveys",[{$project:{"management":"$feedback.management",department:1}}])
+
+Query3: db.managementFeedback.find()
+{ "_id" : 1, "department" : "A", "management" : 3 }
+{ "_id" : 2, "department" : "B", "management" : 2 }
+{ "_id" : 3, "department" : "A", "management" : 3 }
+
+Query4: db.system.views.find()
+{ "_id" : "C100DEV.managementFeedback", "viewOn" : "surveys", "pipeline" : [ { "$project" : { "management" : "$feedback.management", "department" : 1 } } ] }
+
+Query5: db.managementFeedback.aggregate([ { $sortByCount: "$department" } ] )
+{ "_id" : "A", "count" : 2 }
+{ "_id" : "B", "count" : 1 }
+
+</pre>
 
 
+### Collations and Case Insensitive Indexes
+
+### The NumberDecimal Type
