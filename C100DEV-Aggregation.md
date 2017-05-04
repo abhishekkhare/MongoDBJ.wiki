@@ -88,5 +88,250 @@ db.bookmarks.aggregate([{$project:{"stop.page":0}}])
 <li>Query7: get all except</li>
 <li>Query8: get all except few fields of embedded document</li>
 </i>
+<br>
 
-- **$match
+- **$match**
+<pre>
+Query1: db.articles.find()
+{ "_id" : ObjectId("512bc95fe835e68f199c8686"), "author" : "dave", "score" : 80, "views" : 100 }
+{ "_id" : ObjectId("512bc962e835e68f199c8687"), "author" : "dave", "score" : 85, "views" : 521 }
+{ "_id" : ObjectId("55f5a192d4bede9ac365b257"), "author" : "ahn", "score" : 60, "views" : 1000 }
+{ "_id" : ObjectId("55f5a192d4bede9ac365b258"), "author" : "li", "score" : 55, "views" : 5000 }
+{ "_id" : ObjectId("55f5a1d3d4bede9ac365b259"), "author" : "annT", "score" : 60, "views" : 50 }
+{ "_id" : ObjectId("55f5a1d3d4bede9ac365b25a"), "author" : "li", "score" : 94, "views" : 999 }
+{ "_id" : ObjectId("55f5a1d3d4bede9ac365b25b"), "author" : "ty", "score" : 95, "views" : 1000 }
+
+Query2: db.articles.aggregate([{$match :{author:"dave"}}])
+{ "_id" : ObjectId("512bc95fe835e68f199c8686"), "author" : "dave", "score" : 80, "views" : 100 }
+{ "_id" : ObjectId("512bc962e835e68f199c8687"), "author" : "dave", "score" : 85, "views" : 521 }
+
+Query3: db.articles.aggregate([{$project:{_id:0}},{$match :{author:"dave"}}])
+{ "author" : "dave", "score" : 80, "views" : 100 }
+{ "author" : "dave", "score" : 85, "views" : 521 }
+Query4: db.articles.aggregate([{$project:{_id:0}},{$match:{$or:[{score:{$gt:70,$lt:90}},{views:{$gte:1000}}]}}])
+{ "author" : "dave", "score" : 80, "views" : 100 }
+{ "author" : "dave", "score" : 85, "views" : 521 }
+{ "author" : "ahn", "score" : 60, "views" : 1000 }
+{ "author" : "li", "score" : 55, "views" : 5000 }
+{ "author" : "ty", "score" : 95, "views" : 1000 }
+</pre>
+<i>
+<li>Query2: get all documents which have author as "dave"</li>
+<li>Query3: pipeline demo for $match followed by $project</li>
+<li></li>
+</i>
+
+- **$text - ?????**
+<pre>
+Query1: db.article.find()
+{ "_id" : 1, "title" : "cakes and ale" }
+{ "_id" : 2, "title" : "more cakes" }
+{ "_id" : 3, "title" : "bread" }
+{ "_id" : 4, "title" : "some cakes" }
+{ "_id" : 5, "title" : "fruit cakes" }
+{ "_id" : 6, "title" : "rum cakes" }
+{ "_id" : 7, "title" : "pudding" }
+{ "_id" : 8, "title" : "few cookies" }
+Query2: db.article.createIndex( { "$**": "text" } ) <i>We would need to create text index to perform $text operation</i>
+Query3: db.article.aggregate([{ $match: { $text: { $search: "cake" } } }])
+{ "_id" : 1, "title" : "cakes and ale" }
+{ "_id" : 5, "title" : "fruit cakes" }
+{ "_id" : 6, "title" : "rum cakes" }
+{ "_id" : 2, "title" : "more cakes" }
+{ "_id" : 4, "title" : "some cakes" }
+
+Query4: db.article.aggregate([{$project:{_id:0}},{$match: { $text: { $search: "cake" } } }]) - will result in error since "$match with $text is only allowed as the first pipeline stage".
+
+Query5: db.article.aggregate([{ $match: { $text: { $search: "cake" } } },{$project:{_id:0}}])
+{ "title" : "cakes and ale" }
+{ "title" : "fruit cakes" }
+{ "title" : "rum cakes" }
+{ "title" : "more cakes" }
+{ "title" : "some cakes" }
+
+Query 6: db.article.aggregate([{ $match: { $text: { $search: "rum cake" } } },{$project:{_id:0}}])
+{ "title" : "cakes and ale" }
+{ "title" : "fruit cakes" }
+{ "title" : "rum cakes" }
+{ "title" : "more cakes" }
+{ "title" : "some cakes" }
+
+Query7: db.article.aggregate([{ $match: { $text: { $search: "rum cake" } } }, {$sort:{score:{$meta:"textScore"}}}, {$project:{_id:0}}])
+{ "title" : "rum cakes" }
+{ "title" : "more cakes" }
+{ "title" : "some cakes" }
+{ "title" : "cakes and ale" }
+{ "title" : "fruit cakes" }
+</pre>
+
+<i>
+<li>Query 6 and 7 the order changes based on the search textscore</li>
+</i>
+
+- **$sort**
+- The $sort stage has a limit of 100 megabytes of RAM. By default, if the stage exceeds this limit, $sort will produce an error. To allow for the handling of large datasets, set the allowDiskUse option to true to enable $sort operations to write to temporary files.
+<pre>
+Query1: db.inventories.find()
+{ "_id" : 1, "sku" : "abc", "description" : "product 1", "instock" : 120 }
+{ "_id" : 2, "sku" : "def", "description" : "product 2", "instock" : 80 }
+{ "_id" : 3, "sku" : "ijk", "description" : "product 3", "instock" : 60 }
+{ "_id" : 4, "sku" : "jkl", "description" : "product 4", "instock" : 70 }
+{ "_id" : 5, "sku" : "xyz", "description" : "product 5", "instock" : 200 }
+
+Query2: db.inventories.aggregate([{$project:{_id:0}} ,{ $sort : { instock : -1, sku: 1 } }] )
+{ "sku" : "xyz", "description" : "product 5", "instock" : 200 }
+{ "sku" : "abc", "description" : "product 1", "instock" : 120 }
+{ "sku" : "def", "description" : "product 2", "instock" : 80 }
+{ "sku" : "jkl", "description" : "product 4", "instock" : 70 }
+{ "sku" : "ijk", "description" : "product 3", "instock" : 60 }
+
+</pre>
+
+- **$limit**
+<pre>
+Query1: db.articles.find({},{_id:0})
+{ "author" : "dave", "score" : 80, "views" : 100 }
+{ "author" : "dave", "score" : 85, "views" : 521 }
+{ "author" : "ahn", "score" : 60, "views" : 1000 }
+{ "author" : "li", "score" : 55, "views" : 5000 }
+{ "author" : "annT", "score" : 60, "views" : 50 }
+{ "author" : "li", "score" : 94, "views" : 999 }
+{ "author" : "ty", "score" : 95, "views" : 1000 }
+
+Query2: db.articles.aggregate({$project:{_id:0}},{$limit:5})
+{ "author" : "dave", "score" : 80, "views" : 100 }
+{ "author" : "dave", "score" : 85, "views" : 521 }
+{ "author" : "ahn", "score" : 60, "views" : 1000 }
+{ "author" : "li", "score" : 55, "views" : 5000 }
+{ "author" : "annT", "score" : 60, "views" : 50 }
+
+Query3: db.articles.aggregate({$project:{_id:0}},{$limit:5},{$sort:{views:-1}})
+{ "author" : "li", "score" : 55, "views" : 5000 }
+{ "author" : "ahn", "score" : 60, "views" : 1000 }
+{ "author" : "dave", "score" : 85, "views" : 521 }
+{ "author" : "dave", "score" : 80, "views" : 100 }
+{ "author" : "annT", "score" : 60, "views" : 50 }
+
+Query4: db.articles.aggregate({$project:{_id:0}},{$sort:{views:-1}},{$limit:5})
+{ "author" : "li", "score" : 55, "views" : 5000 }
+{ "author" : "ahn", "score" : 60, "views" : 1000 }
+{ "author" : "ty", "score" : 95, "views" : 1000 }
+{ "author" : "li", "score" : 94, "views" : 999 }
+{ "author" : "dave", "score" : 85, "views" : 521 }
+</pre>
+<i><li>Query3 and 4, the order of the items in the pipeline are important, see how when the order changes the result can possibly change.</li></i>
+
+- **$skip**
+<pre>
+Query1: db.articles.find({},{_id:0})
+{ "author" : "dave", "score" : 80, "views" : 100 }
+{ "author" : "dave", "score" : 85, "views" : 521 }
+{ "author" : "ahn", "score" : 60, "views" : 1000 }
+{ "author" : "li", "score" : 55, "views" : 5000 }
+{ "author" : "annT", "score" : 60, "views" : 50 }
+{ "author" : "li", "score" : 94, "views" : 999 }
+{ "author" : "ty", "score" : 95, "views" : 1000 }
+
+Query2: db.articles.aggregate({$project:{_id:0}},{$skip:5})
+{ "author" : "li", "score" : 94, "views" : 999 }
+{ "author" : "ty", "score" : 95, "views" : 1000 }
+
+Query3:  db.articles.aggregate({$project:{_id:0}},{$skip:5},{$sort:{views:-1}})
+{ "author" : "ty", "score" : 95, "views" : 1000 }
+{ "author" : "li", "score" : 94, "views" : 999 }
+
+Query4: db.articles.aggregate({$project:{_id:0}},{$sort:{views:-1}},{$skip:5})
+{ "author" : "dave", "score" : 80, "views" : 100 }
+{ "author" : "annT", "score" : 60, "views" : 50 }
+
+Query5: db.articles.aggregate({$project:{_id:0}},{$sort:{views:-1}},{$limit:6},{$skip:2})
+{ "author" : "ahn", "score" : 60, "views" : 1000 }
+{ "author" : "li", "score" : 94, "views" : 999 }
+{ "author" : "dave", "score" : 85, "views" : 521 }
+{ "author" : "dave", "score" : 80, "views" : 100 }
+
+Query6: db.articles.aggregate({$project:{_id:0}},{$sort:{views:-1}},{$skip:2},{$limit:6})
+{ "author" : "ty", "score" : 95, "views" : 1000 }
+{ "author" : "li", "score" : 94, "views" : 999 }
+{ "author" : "dave", "score" : 85, "views" : 521 }
+{ "author" : "dave", "score" : 80, "views" : 100 }
+{ "author" : "annT", "score" : 60, "views" : 50 }
+</pre>
+
+- **$unwind**
+<pre>
+Query1: db.stocks.find()
+{ "_id" : 1, "item" : "ABC", "sizes" : [ "S", "M", "L" ] }
+{ "_id" : 2, "item" : "EFG", "sizes" : [ ] }
+{ "_id" : 3, "item" : "IJK", "sizes" : "M" }
+{ "_id" : 4, "item" : "LMN" }
+{ "_id" : 5, "item" : "XYZ", "sizes" : null }
+
+Query2: db.stocks.aggregate( [ { $unwind: "$sizes" } ] )
+{ "_id" : 1, "item" : "ABC", "sizes" : "S" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "M" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "L" }
+{ "_id" : 3, "item" : "IJK", "sizes" : "M" }
+
+Query3: db.stocks.aggregate( [ { $unwind: { path: "$sizes" } } ] )
+{ "_id" : 1, "item" : "ABC", "sizes" : "S" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "M" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "L" }
+{ "_id" : 3, "item" : "IJK", "sizes" : "M" }
+
+Query4: db.stocks.aggregate([{$unwind:{path:"$sizes", includeArrayIndex:"arrayIndex"}}])
+{ "_id" : 1, "item" : "ABC", "sizes" : "S", "arrayIndex" : NumberLong(0) }
+{ "_id" : 1, "item" : "ABC", "sizes" : "M", "arrayIndex" : NumberLong(1) }
+{ "_id" : 1, "item" : "ABC", "sizes" : "L", "arrayIndex" : NumberLong(2) }
+{ "_id" : 3, "item" : "IJK", "sizes" : "M", "arrayIndex" : null }
+
+Query5: db.stocks.aggregate( [    { $unwind: { path: "$sizes", preserveNullAndEmptyArrays: true } } ] )
+{ "_id" : 1, "item" : "ABC", "sizes" : "S" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "M" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "L" }
+{ "_id" : 2, "item" : "EFG" }
+{ "_id" : 3, "item" : "IJK", "sizes" : "M" }
+{ "_id" : 4, "item" : "LMN" }
+{ "_id" : 5, "item" : "XYZ", "sizes" : null }
+
+Query6: db.stocks.aggregate( [ {$sort:{sizes:1}},{ $unwind: "$sizes" } ] )
+{ "_id" : 3, "item" : "IJK", "sizes" : "M" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "S" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "M" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "L" }
+
+Query7: db.stocks.aggregate( [ { $unwind: "$sizes" },{$sort:{sizes:1}} ] )
+{ "_id" : 1, "item" : "ABC", "sizes" : "L" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "M" }
+{ "_id" : 3, "item" : "IJK", "sizes" : "M" }
+{ "_id" : 1, "item" : "ABC", "sizes" : "S" }
+</pre>
+
+- **$out** - this is a destructive operation, if the out collection already existed, this command will destroy it and override it.
+- The $out operation creates a new collection in the current database if one does not already exist. The collection is not visible until the aggregation completes. If the aggregation fails, MongoDB does not create the collection.
+- If the collection specified by the $out operation already exists, then upon completion of the aggregation, the $out stage atomically replaces the existing collection with the new results collection. The $out operation does not change any indexes that existed on the previous collection. If the aggregation fails, the $out operation makes no changes to the pre-existing collection.
+- The pipeline will fail to complete if the documents produced by the pipeline would violate any unique indexes, including the index on the _id field of the original output collection.
+
+<pre>
+Query1: db.stocks.aggregate( [ { $unwind: "$sizes" },{$sort:{sizes:1}},{$out:"temp1"} ] ) - will cause a duplicate key.
+Query2: db.articles.aggregate({$project:{_id:0}},{$sort:{views:-1}},{$skip:2},{$limit:6},{$out:"temp1"})
+Query3: db.temp1.find()
+{ "_id" : ObjectId("590bbbe01732a4be2ddfc12e"), "author" : "ty", "score" : 95, "views" : 1000 }
+{ "_id" : ObjectId("590bbbe01732a4be2ddfc12f"), "author" : "li", "score" : 94, "views" : 999 }
+{ "_id" : ObjectId("590bbbe01732a4be2ddfc130"), "author" : "dave", "score" : 85, "views" : 521 }
+{ "_id" : ObjectId("590bbbe01732a4be2ddfc131"), "author" : "dave", "score" : 80, "views" : 100 }
+{ "_id" : ObjectId("590bbbe01732a4be2ddfc132"), "author" : "annT", "score" : 60, "views" : 50 }
+Query4: db.articles.aggregate({$sort:{views:-1}},{$skip:2},{$limit:6},{$out:"temp1"})
+Query5: db.temp1.find()
+{ "_id" : ObjectId("55f5a1d3d4bede9ac365b25b"), "author" : "ty", "score" : 95, "views" : 1000 }
+{ "_id" : ObjectId("55f5a1d3d4bede9ac365b25a"), "author" : "li", "score" : 94, "views" : 999 }
+{ "_id" : ObjectId("512bc962e835e68f199c8687"), "author" : "dave", "score" : 85, "views" : 521 }
+{ "_id" : ObjectId("512bc95fe835e68f199c8686"), "author" : "dave", "score" : 80, "views" : 100 }
+{ "_id" : ObjectId("55f5a1d3d4bede9ac365b259"), "author" : "annT", "score" : 60, "views" : 50 }
+
+</pre>
+<i>
+<li>Notice Query 3 and 5, the Object ID in case of 3 will be generated by MongoDB, however in 5 they are copied from the original table. Make sure the _ids are unique. Notice further that the collection has been overridden</li>
+</i>
+
+- **$sum**
