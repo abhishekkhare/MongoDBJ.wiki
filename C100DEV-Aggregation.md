@@ -335,6 +335,8 @@ Query5: db.temp1.find()
 </i>
 
 - **$group**
+- The _id field is mandatory; however, you can specify an _id value of null to calculate accumulated values for all the input documents as a whole.
+
 
 - The <accumulator> operator must be one of the following accumulator operators:
 
@@ -352,5 +354,206 @@ Query5: db.temp1.find()
 <pre>
 { $group: { _id: <expression>, <field1>: { <accumulator1> : <expression1> }, ... } }
 
+Query1: db.sales.find()
+{ "_id" : 1, "item" : "abc", "price" : 10, "quantity" : 2, "date" : ISODate("2014-03-01T08:00:00Z") }
+{ "_id" : 2, "item" : "jkl", "price" : 20, "quantity" : 1, "date" : ISODate("2014-03-01T09:00:00Z") }
+{ "_id" : 3, "item" : "xyz", "price" : 5, "quantity" : 10, "date" : ISODate("2014-03-15T09:00:00Z") }
+{ "_id" : 4, "item" : "xyz", "price" : 5, "quantity" : 20, "date" : ISODate("2014-04-04T11:21:39.736Z") }
+{ "_id" : 5, "item" : "abc", "price" : 10, "quantity" : 10, "date" : ISODate("2014-04-04T21:23:13.331Z") }
 
+Query2: db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : { month: { $month: "$date" }, day: { $dayOfMonth: "$date" }, year: { $year: "$date" } },
+           count: { $sum: 1 }
+        }
+      }
+   ]
+)
+{ "_id" : { "month" : 4, "day" : 4, "year" : 2014 }, "count" : 2 }
+{ "_id" : { "month" : 3, "day" : 15, "year" : 2014 }, "count" : 1 }
+{ "_id" : { "month" : 3, "day" : 1, "year" : 2014 }, "count" : 2 }
+
+Query3 :db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : { month: { $month: "$date" }, day: { $dayOfMonth: "$date" }, year: { $year: "$date" } },
+           count: { $sum: 2 }
+        }
+      }
+   ]
+)
+
+{ "_id" : { "month" : 4, "day" : 4, "year" : 2014 }, "count" : 4 }
+{ "_id" : { "month" : 3, "day" : 15, "year" : 2014 }, "count" : 2 }
+{ "_id" : { "month" : 3, "day" : 1, "year" : 2014 }, "count" : 4 }
+
+Query4 :db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : { month: { $month: "$date" }, day: { $dayOfMonth: "$date" }, year: { $year: "$date" } },
+           count: { $sum: 3 }
+        }
+      }
+   ]
+)
+{ "_id" : { "month" : 4, "day" : 4, "year" : 2014 }, "count" : 6 }
+{ "_id" : { "month" : 3, "day" : 15, "year" : 2014 }, "count" : 3 }
+{ "_id" : { "month" : 3, "day" : 1, "year" : 2014 }, "count" : 6 }
+
+Query5: db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : { month: { $month: "$date" }, day: { $dayOfMonth: "$date" }, year: { $year: "$date" } },
+           averageQuantity: { $avg: "$quantity" },
+        }
+      }
+   ]
+)
+{ "_id" : { "month" : 4, "day" : 4, "year" : 2014 }, "averageQuantity" : 15 }
+{ "_id" : { "month" : 3, "day" : 15, "year" : 2014 }, "averageQuantity" : 10 }
+{ "_id" : { "month" : 3, "day" : 1, "year" : 2014 }, "averageQuantity" : 1.5 }
+
+Query6: db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : { month: { $month: "$date" }, day: { $dayOfMonth: "$date" }, year: { $year: "$date" } },
+           totalPrice: { $sum: "$price"}
+        }
+      }
+   ]
+)
+{ "_id" : { "month" : 4, "day" : 4, "year" : 2014 }, "totalPrice" : 15 }
+{ "_id" : { "month" : 3, "day" : 15, "year" : 2014 }, "totalPrice" : 5 }
+{ "_id" : { "month" : 3, "day" : 1, "year" : 2014 }, "totalPrice" : 30 }
+
+Query7: db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : { month: { $month: "$date" }, day: { $dayOfMonth: "$date" }, year: { $year: "$date" } },
+           totalPrice: { $sum: "$quantity"}
+        }
+      }
+   ]
+)
+{ "_id" : { "month" : 4, "day" : 4, "year" : 2014 }, "totalPrice" : 30 }
+{ "_id" : { "month" : 3, "day" : 15, "year" : 2014 }, "totalPrice" : 10 }
+{ "_id" : { "month" : 3, "day" : 1, "year" : 2014 }, "totalPrice" : 3 }
+Query8: db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : { month: { $month: "$date" }, day: { $dayOfMonth: "$date" }, year: { $year: "$date" } },
+           totalPrice: { $sum: { $multiply: [ "$price", "$quantity" ] } },
+        }
+      }
+   ]
+)
+{ "_id" : { "month" : 4, "day" : 4, "year" : 2014 }, "totalPrice" : 200 }
+{ "_id" : { "month" : 3, "day" : 15, "year" : 2014 }, "totalPrice" : 50 }
+{ "_id" : { "month" : 3, "day" : 1, "year" : 2014 }, "totalPrice" : 40 }
+Query9: db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : { month: { $month: "$date" }, day: { $dayOfMonth: "$date" }, year: { $year: "$date" } },
+           totalPrice: { $sum: { $multiply: [ "$price", "$quantity" ] } },
+           averageQuantity: { $avg: "$quantity" },
+           count: { $sum: 1 }
+        }
+      }
+   ]
+)
+
+{ "_id" : { "month" : 4, "day" : 4, "year" : 2014 }, "totalPrice" : 200, "averageQuantity" : 15, "count" : 2 }
+{ "_id" : { "month" : 3, "day" : 15, "year" : 2014 }, "totalPrice" : 50, "averageQuantity" : 10, "count" : 1 }
+{ "_id" : { "month" : 3, "day" : 1, "year" : 2014 }, "totalPrice" : 40, "averageQuantity" : 1.5, "count" : 2 }
+
+Query10: db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : { month: { $month: "$date" }, day: { $dayOfMonth: "$date" }, year: { $year: "$date" } },
+           totalPrice: { $sum: { $multiply: [ "$price", "$quantity" ] } },
+           averageQuantity: { $avg: "$quantity" },
+           count: { $sum: 2 }
+        }
+      }
+   ]
+)
+{ "_id" : { "month" : 4, "day" : 4, "year" : 2014 }, "totalPrice" : 200, "averageQuantity" : 15, "count" : 4 }
+{ "_id" : { "month" : 3, "day" : 15, "year" : 2014 }, "totalPrice" : 50, "averageQuantity" : 10, "count" : 2 }
+{ "_id" : { "month" : 3, "day" : 1, "year" : 2014 }, "totalPrice" : 40, "averageQuantity" : 1.5, "count" : 4 }
+
+Query11: db.sales.aggregate(
+   [
+      {
+        $group : {
+           _id : null,
+           totalPrice: { $sum: { $multiply: [ "$price", "$quantity" ] } },
+           averageQuantity: { $avg: "$quantity" },
+           count: { $sum: 1 }
+        }
+      }
+   ]
+)
+{ "_id" : null, "totalPrice" : 290, "averageQuantity" : 8.6, "count" : 5 }
+
+<i> Finding distinct values</i>
+Query12: db.sales.aggregate( [ { $group : { _id : "$item" } } ] ) 
+{ "_id" : "xyz" }
+{ "_id" : "jkl" }
+{ "_id" : "abc" }
+
+Query13: db.books.find()
+{ "_id" : 8751, "title" : "The Banquet", "author" : "Dante", "copies" : 2 }
+{ "_id" : 8752, "title" : "Divine Comedy", "author" : "Dante", "copies" : 1 }
+{ "_id" : 8645, "title" : "Eclogues", "author" : "Dante", "copies" : 2 }
+{ "_id" : 7000, "title" : "The Odyssey", "author" : "Homer", "copies" : 10 }
+{ "_id" : 7020, "title" : "Iliad", "author" : "Homer", "copies" : 10 }
+
+Query14: db.books.aggregate(
+   [
+     { $group : { _id : "$author", books: { $push: "$title" } } }
+   ]
+)
+{ "_id" : "Homer", "books" : [ "The Odyssey", "Iliad" ] }
+{ "_id" : "Dante", "books" : [ "The Banquet", "Divine Comedy", "Eclogues" ] }
+
+<i>The following aggregation operation uses the $$ROOT system variable to group the documents by authors. </i>
+Query15: db.books.aggregate(
+   [
+     { $group : { _id : "$author", books: { $push: "$$ROOT" } } }
+   ]
+)
+{
+  "_id" : "Homer",
+  "books" :
+     [
+       { "_id" : 7000, "title" : "The Odyssey", "author" : "Homer", "copies" : 10 },
+       { "_id" : 7020, "title" : "Iliad", "author" : "Homer", "copies" : 10 }
+     ]
+}
+
+{
+  "_id" : "Dante",
+  "books" :
+     [
+       { "_id" : 8751, "title" : "The Banquet", "author" : "Dante", "copies" : 2 },
+       { "_id" : 8752, "title" : "Divine Comedy", "author" : "Dante", "copies" : 1 },
+       { "_id" : 8645, "title" : "Eclogues", "author" : "Dante", "copies" : 2 }
+     ]
+}
 </pre>
+<i>
+<li>Query2,3 and 4, as the count in $sum increases, the output is multiplied by that number</li>
+<li></li>
+<li></li>
+<li></li>
+</i>
