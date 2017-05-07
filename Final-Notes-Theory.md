@@ -63,3 +63,38 @@ Efficient: En­cod­ing data to BSON and de­cod­ing from BSON can be per­form
 -> Table <==>Collection, Row<==>Document, Column<==>Field and Joins<==>Embedded documents, linking
 
 ### REPLICATION
+- Redundancy and High Availability - Automatic Failover. 
+- Data Safety - Durability - Disaster Recoveries.
+- Replication is Asynchronous. 
+- Single Primary and multiple secondary.
+
+[Replication](https://docs.mongodb.com/manual/replication/)
+
+[Replica Set Members](https://docs.mongodb.com/manual/core/replica-set-members/)
+
+[Delayed Replica Set Members](https://docs.mongodb.com/manual/core/replica-set-delayed-member/)
+
+[Hidden Replica Set Members](https://docs.mongodb.com/manual/core/replica-set-hidden-member/)
+
+[Configure Non-Voting Replica Set Member](https://docs.mongodb.com/manual/tutorial/configure-a-non-voting-replica-set-member/)
+
+[Replica Set Elections](https://docs.mongodb.com/manual/core/replica-set-elections/)
+
+[Rollbacks During Replica Set Failover](https://docs.mongodb.com/manual/core/replica-set-rollbacks/)
+
+[Reconfigure a Replica Set with Unavailable Members](https://docs.mongodb.com/manual/tutorial/reconfigure-replica-set-with-unavailable-members/)
+
+rs.initiate(configuration) - Initiates a replica set. Optionally, the method can take an argument in the form of a document that holds the configuration of a replica set.
+
+rs.add() - Adds a member to a replica set. To run the method, you must connect to the primary of the replica set.
+
+rs.remove(hostname) - Removes the member described by the hostname parameter from the current replica set. This function will disconnect the shell briefly and forces a reconnection as the replica set renegotiates which member will be primary. As a result, the shell will display an error even if this command succeeds.
+
+rs.reconfig(configuration, force)
+Reconfigures an existing replica set, overwriting the existing replica set configuration. To run the method, you must connect to the primary of the replica set.
+configuration	document	A document that specifies the configuration of a replica set.
+force	document	Optional. If set as { force: true }, this forces the replica set to accept the new configuration even if a majority of the members are not accessible. Use with caution, as this can lead to rollback situations.
+
+
+
+
