@@ -25,7 +25,8 @@ data redundancy. A replica set is a group of MongoDB servers that maintain the s
 
 - Fundamentals of JSON and BSON
 
-->JSON is a collection of name/value pairs. In various languages, this is realized as an object, record, struct, dictionary, hash table, keyed list, or associative array. The top level has to be a dictionary.
+->JSON is a collection of name/value pairs. In various languages, this is realized as an object, record, struct, dictionary, hash table, keyed list, or associative array. The top level has to be a dictionary. It supports  Arrays and Dictionaries [Objects,Strings and Numbers], It can also hold values a true, false and null.
+
 ->BSON , short for Bin­ary JSON, is a bin­ary-en­coded seri­al­iz­a­tion of JSON-like doc­u­ments. Like JSON, BSON sup­ports the em­bed­ding of doc­u­ments and ar­rays with­in oth­er doc­u­ments and ar­rays. BSON also con­tains ex­ten­sions that al­low rep­res­ent­a­tion of data types that are not part of the JSON spec. For ex­ample, BSON has a Date type and a BinData type.BSON is designed to be fast to transport and fast to decode. BSON was de­signed to have the fol­low­ing three char­ac­ter­ist­ics:
 
 Lightweight: Keep­ing spa­tial over­head to a min­im­um is im­port­ant for any data rep­res­ent­a­tion format, es­pe­cially when used over the net­work.
@@ -34,6 +35,9 @@ Traversable: BSON is de­signed to be tra­versed eas­ily. This is a vi­tal pr
 
 Efficient: En­cod­ing data to BSON and de­cod­ing from BSON can be per­formed very quickly in most lan­guages due to the use of C data types.
 
+
+ 
+
 - The MongoDB data model at a high level
 ->Dynamic Schema without Compromising Data Governance - MongoDB documents can vary in structure.Fields can vary from document to document; there is no need to declare the structure of documents to the system – documents are self describing. If a new field needs to be added to a document then the field can be created without affecting all other documents in the system, without updating a central system catalog, and without taking the system offline.
 
@@ -41,5 +45,21 @@ Efficient: En­cod­ing data to BSON and de­cod­ing from BSON can be per­form
 
 - The MongoDB query model at a high level
 
-->
+->Idiomatic Drivers - One fundamental difference with relational databases is that the MongoDB query model is implemented as methods or functions within the API of a specific programming language, as opposed to a completely separate language like SQL. This, coupled with the affinity between MongoDB’s JSON document model and the data structures used in object-oriented programming, makes integration with applications simple. 
+
+->Querying and Visualizing Data - MongoDB is not limited to simple Key-Value operations. Developers can build rich applications using complex queries, aggregations and secondary indexes that unlock the value in structured, semi-structured and unstructured data. A key element of this flexibility is MongoDB's support for many types of queries. A query may return a document, a subset of specific fields within the document or complex. 
+
+->Indexing - Indexes are a crucial mechanism for optimizing system performance and scalability while providing flexible access to the data. Like most database management systems, while indexes will improve the performance of some operations by orders of magnitude, they incur associated overhead in write operations, disk usage, and memory consumption. By default, the WiredTiger storage engine compresses indexes in RAM, freeing up more of the working set for documents.
+
 - Data consistency and availability in MongoDB
+
+-> Transaction Model & Configurable Write Availability -  MongoDB is ACID compliant at the document level. One or more fields may be written in a single operation, including updates to multiple sub-documents and elements of an array. The ACID guarantees provided by MongoDB ensures complete isolation as a document is updated; any errors cause the operation to roll back and clients receive a consistent view of the document. MongoDB also allows users to specify write availability in the system using an option called the write concern. The default write concern acknowledges writes from the application, allowing the client to catch network exceptions and duplicate key errors. Developers can use MongoDB's Write Concerns to configure operations to commit to the application only after specific policies have been fulfilled – for example only after the operation has been flushed to the journal on disk.
+
+->Availability - Replication - MongoDB maintains multiple copies of data called replica sets using native replication. A replica set is a fully self-healing shard that helps prevent database downtime and can be used to scale read operations. Replica failover is fully automated, eliminating the need for administrators to intervene manually. A replica set consists of multiple replicas. At any given time one member acts as the primary replica set member and the other members act as secondary replica set members. MongoDB is strongly consistent by default: reads and writes are issued to a primary copy of the data. If the primary member fails for any reason (e.g., hardware failure, network partition) one of the secondary members is automatically elected to primary, typically within several seconds.
+
+- MongoDB and Relational Databases
+->MongoDB does not support JOINS. MongoDB does not support Transactions. Since MongoDB updates a single document atomically, it does not need to support transactions for multiple table updates, as required by RDBMS. It does not need to support transactions across multiple collections.
+
+-> Table <==>Collection, Row<==>Document, Column<==>Field and Joins<==>Embedded documents, linking
+
+### REPLICATION
