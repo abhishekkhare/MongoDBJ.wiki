@@ -95,6 +95,8 @@ Reconfigures an existing replica set, overwriting the existing replica set confi
 configuration	document	A document that specifies the configuration of a replica set.
 force	document	Optional. If set as { force: true }, this forces the replica set to accept the new configuration even if a majority of the members are not accessible. Use with caution, as this can lead to rollback situations.
 
+[Replica Set Oplog](https://docs.mongodb.com/manual/core/replica-set-oplog/)
 
+[Capped Collections](https://docs.mongodb.com/manual/core/capped-collections/)
 
-
+Idempotent - The quality of an operation to produce the same result given the same input, whether run once or run multiple times.
