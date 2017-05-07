@@ -100,3 +100,13 @@ force	document	Optional. If set as { force: true }, this forces the replica set 
 [Capped Collections](https://docs.mongodb.com/manual/core/capped-collections/)
 
 Idempotent - The quality of an operation to produce the same result given the same input, whether run once or run multiple times.
+
+- Read Preference Reference
+
+        * primary	- Default mode -  All operations read from the current replica set primary.
+        * primaryPreferred - In most situations, operations read from the primary but if it is unavailable, operations read from secondary members.
+        * secondary - All operations read from the secondary members of the replica set.
+        * secondaryPreferred - In most situations, operations read from secondary members but if no secondary members are available, operations read from the primary.
+        * nearest	- Operations read from member of the replica set with the least network latency, irrespective of the member’s type.
+
+- [Write Concern](https://docs.mongodb.com/manual/reference/write-concern/)
