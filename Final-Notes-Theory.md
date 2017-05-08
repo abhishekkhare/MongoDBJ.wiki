@@ -110,3 +110,12 @@ Idempotent - The quality of an operation to produce the same result given the sa
         * nearest	- Operations read from member of the replica set with the least network latency, irrespective of the member’s type.
 
 - [Write Concern](https://docs.mongodb.com/manual/reference/write-concern/)
+
+
+- [Sharding](https://docs.mongodb.com/manual/sharding/)
+
+- The shard key consists of an immutable field or fields that exist in every document in the target collection. You choose the shard key when sharding a collection. The choice of shard key cannot be changed after sharding. A sharded collection can have only one shard key. To shard a non-empty collection, the collection must have an index that starts with the shard key. For empty collections, MongoDB creates the index if the collection does not already have an appropriate index for the specified shard key. You cannot change the shard key after sharding, nor can you unshard a sharded collection. If queries do not include the shard key or the prefix of a compound shard key, mongos performs a broadcast operation, querying all shards in the sharded cluster. These scatter/gather queries can be long running operations. A database can have a mixture of sharded and unsharded collections. Sharded collections are partitioned and distributed across the shards in the cluster. Unsharded collections are stored on a primary shard. Each database has its own primary shard. You must connect to a mongos router to interact with any collection in the sharded cluster. This includes sharded and unsharded collections. Clients should never connect to a single shard in order to perform read or write operations. 
+
+-[Shard Keys](https://docs.mongodb.com/manual/core/sharding-shard-key/)
+
+- [Enforce Unique Keys for Sharded Collections](https://docs.mongodb.com/v2.6/tutorial/enforce-unique-keys-for-sharded-collections/)
