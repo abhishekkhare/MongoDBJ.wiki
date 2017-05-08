@@ -119,3 +119,11 @@ Idempotent - The quality of an operation to produce the same result given the sa
 -[Shard Keys](https://docs.mongodb.com/manual/core/sharding-shard-key/)
 
 - [Enforce Unique Keys for Sharded Collections](https://docs.mongodb.com/v2.6/tutorial/enforce-unique-keys-for-sharded-collections/)
+
+- Chunks - A contiguous range of shard key values within a particular shard. Chunk ranges are inclusive of the lower boundary and exclusive of the upper boundary. MongoDB splits chunks when they grow beyond the configured chunk size, which by default is 64 megabytes. MongoDB migrates chunks when a shard contains too many chunks of a collection relative to other shards.
+
+- [Data Partitioning with Chunks](https://docs.mongodb.com/manual/core/sharding-data-partitioning/)
+
+- [Sharded Cluster Balancer](https://docs.mongodb.com/master/core/sharding-balancer-administration/)
+
+- [Config Servers](https://docs.mongodb.com/manual/core/sharded-cluster-config-servers/)
