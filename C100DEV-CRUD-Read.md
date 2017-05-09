@@ -245,7 +245,7 @@ db.scores.find({results: {$gte: 70, $lt: 80 } } )
 { "title" : "Love & Other Drugs", "countries" : [ "USA" ] }
 </pre>
 
-- **$in - The $in operator selects the documents where the value of a field equals any value in the specified array. **
+- **$in - The $in operator selects the documents where the value of a field equals any value in the specified array.**
 <pre>
 db.movieDetails.find({ genres: { $in: ["Comedy", "Crime"] } },{title:1,genres:1,_id:0})
 { "title" : "A Million Ways to Die in the West", "genres" : [ "Comedy", "Western" ] }
@@ -269,3 +269,5 @@ db.movieDetails.find({ genres: { $in: ["Comedy", "Crime"] } },{title:1,genres:1,
 { "title" : "The Adventures of Baron Munchausen", "genres" : [ "Adventure", "Comedy", "Fantasy" ] }
 { "title" : "The Adventures of Priscilla, Queen of the Desert", "genres" : [ "Comedy", "Music" ] }
 </pre>
+
+- 
