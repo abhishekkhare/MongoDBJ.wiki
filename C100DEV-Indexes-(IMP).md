@@ -1406,6 +1406,10 @@ db.collection.insert( { a: [ { b: 5 }, { b: 5 } ] } )
 - Sparse Index cannot be used for Sort.
 - Sparse Index uses less space.
 - Sparse indexes only contain entries for documents that have the indexed field, even if the index field contains a null value. The index skips over any document that is missing the indexed field. The index is “sparse” because it does not include all documents of a collection. By contrast, non-sparse indexes contain all documents in a collection, storing null values for those documents that do not contain the indexed field. If a sparse index would result in an incomplete result set for queries and sort operations, MongoDB will not use that index unless a hint() explicitly specifies the index.
+-If a sparse index would result in an incomplete result set for queries and sort operations, MongoDB will not use that index unless a hint() explicitly specifies the index.
+- Sparse compound indexes that only contain ascending/descending index keys will index a document as long as the document contains at least one of the keys.
+- An index that is both sparse and unique prevents collection from having documents with duplicate values for a field but allows multiple documents that omit the key.
+
 <pre>
 db.addresses.createIndex( { "xmpp_id": 1 }, { sparse: true } )
 </pre>
@@ -1417,8 +1421,14 @@ db.addresses.createIndex( { "xmpp_id": 1 }, { sparse: true } )
 - db.eventlog.createIndex( { "lastModifiedDate": 1 }, { expireAfterSeconds: 3600 } )
 - TTL indexes expire documents after the specified number of seconds has passed since the indexed field value; i.e. the expiration threshold is the indexed field value plus the specified number of seconds.
 - TTL indexes expire documents after the specified number of seconds has passed since the indexed field value; i.e. the expiration threshold is the indexed field value plus the specified number of seconds. If the field is an array, and there are multiple date values in the index, MongoDB uses lowest (i.e. earliest) date value in the array to calculate the expiration threshold.
+- A background thread in mongod reads the values in the index and removes expired documents from the collection.
+-TTL indexes are a single-field indexes. Compound indexes do not support TTL and ignores the expireAfterSeconds option.
+- The _id field does not support TTL indexes.
+- You cannot create a TTL index on a capped collection because MongoDB cannot remove documents from a capped collection.
+-If a non-TTL single-field index already exists for a field, you cannot create a TTL index on the same field since you cannot create indexes that have the same key specification and differ only by the options. To change a non-TTL single-field index to a TTL index, you must drop the index first and recreate with the expireAfterSeconds option.
+
 - [TTL Indexes](https://docs.mongodb.com/manual/core/index-ttl)
-- [Expire Data from Collections by Setting TTL](https://docs.mongodb.com/manual/tutorial/expire-data/)
+
 
 
 **Background Index Creation**
@@ -1427,7 +1437,7 @@ db.addresses.createIndex( { "xmpp_id": 1 }, { sparse: true } )
 **Regex on String Fields and Indexes** - **????***
 
 **Text Indexes** 
-- MongoDB provides text indexes to support text search queries on string content. text indexes can include any field whose value is a string or an array of string elements.
+- MongoDB provides text indexes to support text search queries on string content. Text indexes can include any field whose value is a string or an array of string elements.
 - When creating a text index on multiple fields, you can also use the wildcard specifier ($**). With a wildcard text index, MongoDB indexes every field that contains string data for each document in the collection. 
 -This index allows for text search on all fields with string content. Such an index can be useful with highly unstructured data if it is unclear which fields to include in the text index or for ad-hoc querying.
 - [Text Search](https://university.mongodb.com/videos/y/UlleLqZQYVo)
@@ -1443,9 +1453,26 @@ db.reviews.createIndex(
  )
 
 db.collection.createIndex( { "$**": "text" } )
+db.movieDetails.createIndex({title:"text"})
 
+db.movieDetails.find({$text:{$search: "Big Lebowski"}},{_id:0,title:1}).pretty()
+{ "title" : "The Oogieloves in the Big Balloon Adventure" }
+{ "title" : "Big Momma's House" }
+{ "title" : "Big Trouble in Little China" }
+{ "title" : "My Big Fat Greek Wedding" }
+{ "title" : "Big Hero 6" }
+{ "title" : "Pee-wee's Big Adventure" }
+{ "title" : "Big Eyes" }
+{ "title" : "The Big Trail" }
+{ "title" : "Big Daddy Dad: Ride the Bus LP" }
+{ "title" : "The Big Lebowski" }
+{ "title" : "Ed, Edd n Eddy's Big Picture Show" }
+{ "title" : "Big Fish" }
+{ "title" : "Big Daddy" }
+{ "title" : "The Big Sleep" }
+{ "title" : "Big" }
 </pre>
 
-**2d and 2dSphere Indexes** - **????**
+**[2d and 2dSphere Indexes](https://university.mongodb.com/videos/y/zoGcMsjGMo4)** - 
 
 
