@@ -270,4 +270,340 @@ db.movieDetails.find({ genres: { $in: ["Comedy", "Crime"] } },{title:1,genres:1,
 { "title" : "The Adventures of Priscilla, Queen of the Desert", "genres" : [ "Comedy", "Music" ] }
 </pre>
 
-- 
+2 **db.collection.distinct()** - Finds the distinct values for a specified field across a single collection and returns the results in an array.
+
+- If the value of the specified field is an array, db.collection.distinct() considers each element of the array as a separate value.
+- When possible, db.collection.distinct() operations can use indexes.
+
+<pre>
+db.collection.distinct(field, query, options)
+<i>Basic</i>
+db.movieDetails.distinct("rated")
+[
+	"PG-13",
+	"R",
+	"UNRATED",
+	"G",
+	"APPROVED",
+	"PG",
+	null,
+	"NOT RATED",
+	"PASSED",
+	"NC-17",
+	"X",
+	"M",
+	"TV-MA",
+	"TV-14",
+	"Not Rated",
+	"S",
+	"TV-G",
+	"TV-PG"
+]
+
+db.movieDetails.distinct("rated",{year:2000})
+[ "PG-13", "R", "PG", null, "TV-14", "X", "NOT RATED" ]
+
+<i>Array Basic Distinct</i>
+db.movieDetails.distinct("genres")
+[
+	"Western",
+	"Comedy",
+	"Action",
+	"Crime",
+	"Drama",
+	"Musical",
+	"Thriller",
+	"Adventure",
+	"Animation",
+	"Family",
+	"Fantasy",
+	"Documentary",
+	"Sci-Fi",
+	"Romance",
+	"Biography",
+	"Mystery",
+	"Horror",
+	"Music",
+	"History",
+	"War",
+	"Short",
+	"Film-Noir",
+	"Sport",
+	"Talk-Show",
+	"News",
+	"Reality-TV",
+	"Adult"
+]
+
+db.movieDetails.distinct("genres.0")
+[
+	"Western",
+	"Comedy",
+	"Action",
+	"Crime",
+	"Animation",
+	"Adventure",
+	"Documentary",
+	"Drama",
+	"Biography",
+	"Mystery",
+	"Horror",
+	"War",
+	"History",
+	"Short",
+	"Sci-Fi",
+	"Fantasy",
+	"Music",
+	"Talk-Show",
+	"Musical",
+	"Reality-TV",
+	"Adult",
+	"Sport",
+	"Thriller",
+	"Family",
+	"Romance"
+]
+
+<i>Distinct with query</i>
+db.movieDetails.distinct("genres",{ genres: { $nin: ["Comedy", "Crime"] } })
+[
+	"Western",
+	"Action",
+	"Thriller",
+	"Adventure",
+	"Animation",
+	"Family",
+	"Documentary",
+	"Fantasy",
+	"Sci-Fi",
+	"Drama",
+	"Romance",
+	"Mystery",
+	"Horror",
+	"Musical",
+	"History",
+	"Biography",
+	"War",
+	"Music",
+	"Short",
+	"Talk-Show",
+	"News",
+	"Reality-TV",
+	"Adult",
+	"Sport"
+]
+
+<i>Distinct Values for an Embedded Field</i>
+db.movieDetails.distinct("tomato.image")
+[ "certified", "rotten", "fresh" ]
+</pre>
+
+### Cursor
+1. **cursor.count()**
+When performing a count, MongoDB can return the count using only the index if:
+- the query can use an index,
+- the query only contains conditions on the keys of the index, and
+- the query predicates access a single contiguous range of index keys.
+
+<pre>
+db.movieDetails.count() <i>Count All Documents</i>
+1000
+db.movieDetails.count({year:2000}) <i>Count Documents That Match a Query</i>
+27
+db.movieDetails.count({year:{$ne:2000}}) <i>Count Documents That Match a Query</i>
+973
+<pre>
+
+2. **cursor.sort()** - Specifies the order in which the query returns matching documents. You must apply sort() to the cursor before retrieving any documents from the database. Works on a cursor, however it should be added before the cursor is executed by the DB.
+<pre>
+db.movieDetails.find({},{_id:0,title:1,year:1}).sort({year:-1})
+{ "title" : "Ég Man Þig", "year" : 2016 }
+{ "title" : "The Duke: Based on the Memoir 'I'm the Duke' by J.P. Duke", "year" : 2016 }
+{ "title" : "Untitled J.J. Abrams/Chris Alender Sci-Fi Project", "year" : 2016 }
+{ "title" : "Elf ll", "year" : 2016 }
+{ "title" : "MF", "year" : 2016 }
+{ "title" : "Que Pena Tu Vida Mx", "year" : 2016 }
+{ "title" : "Slow West", "year" : 2015 }
+{ "title" : "Bound to Vengeance", "year" : 2015 }
+{ "title" : "Bound", "year" : 2015 }
+{ "title" : "Woman in Gold", "year" : 2015 }
+{ "title" : "Jurassic World", "year" : 2015 }
+{ "title" : "Run All Night", "year" : 2015 }
+{ "title" : "Being AP", "year" : 2015 }
+{ "title" : "BG's Dirty 30: Cruise to Ensenada", "year" : 2015 }
+{ "title" : "Ab Tak Chhappan 2", "year" : 2015 }
+{ "title" : "BK 2 LA", "year" : 2015 }
+{ "title" : "S.O.S.: Mulheres ao Mar 2", "year" : 2015 }
+{ "title" : "BM.F", "year" : 2015 }
+{ "title" : "Reverse Plantation, an E.C. Skit", "year" : 2015 }
+{ "title" : "EA in Silicon Valley", "year" : 2015 }
+
+db.movieDetails.find({},{_id:0,title:1,"tomato.meter":1,"tomato.reviews":1}).sort({"tomato.meter":-1,"tomato.reviews":-1})
+{ "title" : "Toy Story 2", "tomato" : { "meter" : 100, "reviews" : 163 } }
+{ "title" : "Toy Story", "tomato" : { "meter" : 100, "reviews" : 78 } }
+{ "title" : "The Adventures of Robin Hood", "tomato" : { "meter" : 100, "reviews" : 44 } }
+{ "title" : "Mr. Death: The Rise and Fall of Fred A. Leuchter, Jr.", "tomato" : { "meter" : 100, "reviews" : 40 } }
+{ "title" : "Drugstore Cowboy", "tomato" : { "meter" : 100, "reviews" : 27 } }
+{ "title" : "Toy Story 3", "tomato" : { "meter" : 99, "reviews" : 287 } }
+{ "title" : "The Wizard of Oz", "tomato" : { "meter" : 99, "reviews" : 108 } }
+{ "title" : "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb", "tomato" : { "meter" : 99, "reviews" : 68 } }
+{ "title" : "The Night of the Hunter", "tomato" : { "meter" : 98, "reviews" : 62 } }
+{ "title" : "Once Upon a Time in the West", "tomato" : { "meter" : 98, "reviews" : 54 } }
+{ "title" : "Evil Dead II", "tomato" : { "meter" : 98, "reviews" : 52 } }
+{ "title" : "Alien", "tomato" : { "meter" : 97, "reviews" : 100 } }
+{ "title" : "Big", "tomato" : { "meter" : 97, "reviews" : 71 } }
+{ "title" : "The Kid with a Bike", "tomato" : { "meter" : 96, "reviews" : 119 } }
+{ "title" : "The Straight Story", "tomato" : { "meter" : 96, "reviews" : 89 } }
+{ "title" : "Groundhog Day", "tomato" : { "meter" : 96, "reviews" : 71 } }
+{ "title" : "2001: A Space Odyssey", "tomato" : { "meter" : 96, "reviews" : 70 } }
+{ "title" : "Raiders of the Lost Ark", "tomato" : { "meter" : 96, "reviews" : 67 } }
+{ "title" : "Life of Brian", "tomato" : { "meter" : 96, "reviews" : 57 } }
+{ "title" : "Quiz Show", "tomato" : { "meter" : 96, "reviews" : 53 } }
+
+db.movieDetails.find({},{_id:0,title:1,actors:1}).sort({actors:-1})
+{ "title" : "Western", "actors" : [ "Sergi López", "Sacha Bourdo", "Élisabeth Vitali", "Marie Matheron" ] }
+{ "title" : "JP Rawson", "actors" : [ "Tomás Bastida", "Bidú Burgueño", "Bicha Di Filippo", "Ángel González" ] }
+{ "title" : "7 mf", "actors" : [ "Eduardo Gómez", "Paco Maldonado", "Álvaro Benet", "Rocio Gama" ] }
+{ "title" : "Lo contrario al amor", "actors" : [ "Hugo Silva", "Adriana Ugarte", "Álex Barahona", "Rubén Sanz" ] }
+{ "title" : "Live by Request: K.D. Lang", "actors" : [ "k.d. lang", "Mark McEwen", "Greg Arreguin", "Teddy Borowiecki" ] }
+{ "title" : "K.D. Lang Talks with Percy Adlon About 'Percy Adlon's Salmonberries': 11 Years Later", "actors" : [ "k.d. lang", "Percy Adlon" ] }
+{ "title" : "K.D. Lang: Miss Chatelaine", "actors" : [ "k.d. lang" ] }
+{ "title" : "Egy éj Velencében", "actors" : [ "Gyula Csortos", "Zsuzsa Simon", "Lici Balla", "György Tarján" ] }
+{ "title" : "Pahiram ng isang umaga", "actors" : [ "Vilma Santos", "Gabby Concepcion", "Eric Quizon", "Zsa Zsa Padilla" ] }
+{ "title" : "The Duke: Based on the Memoir 'I'm the Duke' by J.P. Duke", "actors" : [ "LaMonica Garrett", "Zoë Worth", "Leslie Thurston", "Jeff Marlow" ] }
+{ "title" : "After Earth", "actors" : [ "Jaden Smith", "Will Smith", "Sophie Okonedo", "Zoë Kravitz" ] }
+{ "title" : "Hei mao zhi ci sha Ye Li Qin", "actors" : [ "Jade Leung", "Robin Shou", "Zoltan Buday", "Craig Bruhnanski" ] }
+{ "title" : "EJ's Awesome Recovery", "actors" : [ "Ambrya Holifield", "Isaias Holifield", "Trung Holifield", "Zoezita Holifield" ] }
+{ "title" : "Star Trek Into Darkness", "actors" : [ "Chris Pine", "Zachary Quinto", "Zoe Saldana", "Karl Urban" ] }
+{ "title" : "Ju Dou", "actors" : [ "Ma Chong", "Zhijun Cong", "Wu Fa", "Li Gong" ] }
+{ "title" : "Journey to the West", "actors" : [ "Qi Shu", "Zhang Wen", "Bo Huang", "Show Luo" ] }
+{ "title" : "B.J.: Black Jocks", "actors" : [ "Zaire Masters", "Big Boss", "Little Blundt", "Raydon" ] }
+{ "title" : "Star Trek", "actors" : [ "Chris Pine", "Zachary Quinto", "Leonard Nimoy", "Eric Bana" ] }
+{ "title" : "Diary of a Wimpy Kid", "actors" : [ "Zachary Gordon", "Robert Capron", "Rachael Harris", "Steve Zahn" ] }
+{ "title" : "Chicken Little", "actors" : [ "Zach Braff", "Garry Marshall", "Don Knotts", "Patrick Stewart" ] }
+
+db.movieDetails.find({},{_id:0,title:1,actors:1}).sort({"actors.0":-1})
+{ "title" : "Live by Request: K.D. Lang", "actors" : [ "k.d. lang", "Mark McEwen", "Greg Arreguin", "Teddy Borowiecki" ] }
+{ "title" : "K.D. Lang Talks with Percy Adlon About 'Percy Adlon's Salmonberries': 11 Years Later", "actors" : [ "k.d. lang", "Percy Adlon" ] }
+{ "title" : "K.D. Lang: Miss Chatelaine", "actors" : [ "k.d. lang" ] }
+{ "title" : "B.J.: Black Jocks", "actors" : [ "Zaire Masters", "Big Boss", "Little Blundt", "Raydon" ] }
+{ "title" : "Diary of a Wimpy Kid", "actors" : [ "Zachary Gordon", "Robert Capron", "Rachael Harris", "Steve Zahn" ] }
+{ "title" : "Chicken Little", "actors" : [ "Zach Braff", "Garry Marshall", "Don Knotts", "Patrick Stewart" ] }
+{ "title" : "Yokohama BJ Blues", "actors" : [ "Yûsaku Matsuda", "Mari Henmi", "Toby Kadoguchi", "Keizô Kanie" ] }
+{ "title" : "Ju-on: The Curse 2", "actors" : [ "Yûrei Yanagi", "Takako Fuji", "Takashi Matsuyama", "Ryôta Koyama" ] }
+{ "title" : "Ju-on: The Curse", "actors" : [ "Yûrei Yanagi", "Yue", "Ryôta Koyama", "Hitomi Miwa" ] }
+{ "title" : "Jean de Florette", "actors" : [ "Yves Montand", "Gérard Depardieu", "Daniel Auteuil", "Elisabeth Depardieu" ] }
+{ "title" : "B.G. monogatari: nijusai no nikki", "actors" : [ "Yuriko Hoshi", "Akemi Kita", "Kumi Mizuno", "Mie Hama" ] }
+{ "title" : "Whisper of the Heart", "actors" : [ "Youko Honna", "Issei Takahashi", "Takashi Tachibana", "Shigeru Muroi" ] }
+{ "title" : "D.W. Griffith et le loup", "actors" : [ "Yannick Delhaye" ] }
+{ "title" : "The Cowboy Way", "actors" : [ "Woody Harrelson", "Kiefer Sutherland", "Dylan McDermott", "Ernie Hudson" ] }
+{ "title" : "Han Gong-ju", "actors" : [ "Woo-hee Chun", "In-seon Jeong", "So-Young Kim", "Yeong-ran Lee" ] }
+{ "title" : "Little Women", "actors" : [ "Winona Ryder", "Gabriel Byrne", "Trini Alvarado", "Samantha Mathis" ] }
+{ "title" : "Girl, Interrupted", "actors" : [ "Winona Ryder", "Angelina Jolie", "Clea DuVall", "Brittany Murphy" ] }
+{ "title" : "Golden Ox Inn", "actors" : [ "Willy Ackermann", "Else Ackerschott", "Michael Arco", "Joe Bohrer" ] }
+{ "title" : "Bj", "actors" : [ "William Vlieland" ] }
+{ "title" : "Star Trek II: The Wrath of Khan", "actors" : [ "William Shatner", "Leonard Nimoy", "DeForest Kelley", "James Doohan" ] }
+
+db.movieDetails.find().sort( { $natural: 1 } ).pretty()
+<i><b>Typically, the natural order reflects insertion order, but this ordering is an internal implementation feature, and you should not rely on any particular structure within it.</i></b>
+</pre>
+
+3. **cursor.skip()** - Call the cursor.skip() method on a cursor to control where MongoDB begins returning results. This approach may be useful in implementing “paged” results.
+
+<pre>
+db.movieDetails.find({year:2016},{_id:0,title:1,year:1})
+{ "title" : "Ég Man Þig", "year" : 2016 }
+{ "title" : "The Duke: Based on the Memoir 'I'm the Duke' by J.P. Duke", "year" : 2016 }
+{ "title" : "Untitled J.J. Abrams/Chris Alender Sci-Fi Project", "year" : 2016 }
+{ "title" : "Elf ll", "year" : 2016 }
+{ "title" : "MF", "year" : 2016 }
+{ "title" : "Que Pena Tu Vida Mx", "year" : 2016 }
+
+db.movieDetails.find({year:2016},{_id:0,title:1,year:1}).skip(2)
+{ "title" : "Untitled J.J. Abrams/Chris Alender Sci-Fi Project", "year" : 2016 }
+{ "title" : "Elf ll", "year" : 2016 }
+{ "title" : "MF", "year" : 2016 }
+{ "title" : "Que Pena Tu Vida Mx", "year" : 2016 }
+</pre>
+4. **cursor.limit()**  -Use the limit() method on a cursor to specify the maximum number of documents the cursor will return.
+<pre>
+db.movieDetails.find({year:2016},{_id:0,title:1,year:1}).limit(3)
+{ "title" : "Ég Man Þig", "year" : 2016 }
+{ "title" : "The Duke: Based on the Memoir 'I'm the Duke' by J.P. Duke", "year" : 2016 }
+{ "title" : "Untitled J.J. Abrams/Chris Alender Sci-Fi Project", "year" : 2016 }
+</pre>
+
+<pre>
+db.movieDetails.find({$and:[{"tomato.meter":{$exists:true}},{year:{$in:[2015,2016,2014]}}]},{_id:0,title:1,year:1,"tomato.meter":1})
+{ "title" : "A Million Ways to Die in the West", "year" : 2014, "tomato" : { "meter" : 33 } }
+{ "title" : "Slow West", "year" : 2015, "tomato" : { "meter" : 92 } }
+{ "title" : "Dawn of the Planet of the Apes", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Alien Abduction", "year" : 2014, "tomato" : { "meter" : 25 } }
+{ "title" : "Alien Outpost", "year" : 2014, "tomato" : { "meter" : 15 } }
+{ "title" : "Son of a Gun", "year" : 2014, "tomato" : { "meter" : 63 } }
+{ "title" : "Wild", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Wild Tales", "year" : 2014, "tomato" : { "meter" : 95 } }
+{ "title" : "The Other Woman", "year" : 2014, "tomato" : { "meter" : 23 } }
+{ "title" : "Woman in Gold", "year" : 2015, "tomato" : { "meter" : 54 } }
+{ "title" : "The Woman in Black 2: Angel of Death", "year" : 2014, "tomato" : { "meter" : 21 } }
+{ "title" : "Big Hero 6", "year" : 2014, "tomato" : { "meter" : 89 } }
+{ "title" : "Big Eyes", "year" : 2014, "tomato" : { "meter" : 72 } }
+{ "title" : "Gone Girl", "year" : 2014, "tomato" : { "meter" : 88 } }
+{ "title" : "Jurassic World", "year" : 2015, "tomato" : { "meter" : 71 } }
+{ "title" : "Run All Night", "year" : 2015, "tomato" : { "meter" : 61 } }
+{ "title" : "Night at the Museum: Secret of the Tomb", "year" : 2014, "tomato" : { "meter" : 49 } }
+{ "title" : "The Amazing Spider-Man 2", "year" : 2014, "tomato" : { "meter" : 53 } }
+{ "title" : "As Above, So Below", "year" : 2014, "tomato" : { "meter" : 26 } }
+
+db.movieDetails.find({$and:[{"tomato.meter":{$exists:true}},{year:{$in:[2015,2016,2014]}}]},{_id:0,title:1,year:1,"tomato.meter":1}).sort({"tomato.meter":-1})
+{ "title" : "Wild Tales", "year" : 2014, "tomato" : { "meter" : 95 } }
+{ "title" : "Slow West", "year" : 2015, "tomato" : { "meter" : 92 } }
+{ "title" : "Dawn of the Planet of the Apes", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Wild", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Big Hero 6", "year" : 2014, "tomato" : { "meter" : 89 } }
+{ "title" : "Gone Girl", "year" : 2014, "tomato" : { "meter" : 88 } }
+{ "title" : "Big Eyes", "year" : 2014, "tomato" : { "meter" : 72 } }
+{ "title" : "Jurassic World", "year" : 2015, "tomato" : { "meter" : 71 } }
+{ "title" : "Son of a Gun", "year" : 2014, "tomato" : { "meter" : 63 } }
+{ "title" : "Run All Night", "year" : 2015, "tomato" : { "meter" : 61 } }
+{ "title" : "Woman in Gold", "year" : 2015, "tomato" : { "meter" : 54 } }
+{ "title" : "The Amazing Spider-Man 2", "year" : 2014, "tomato" : { "meter" : 53 } }
+{ "title" : "Night at the Museum: Secret of the Tomb", "year" : 2014, "tomato" : { "meter" : 49 } }
+{ "title" : "A Million Ways to Die in the West", "year" : 2014, "tomato" : { "meter" : 33 } }
+{ "title" : "As Above, So Below", "year" : 2014, "tomato" : { "meter" : 26 } }
+{ "title" : "Alien Abduction", "year" : 2014, "tomato" : { "meter" : 25 } }
+{ "title" : "The Other Woman", "year" : 2014, "tomato" : { "meter" : 23 } }
+{ "title" : "The Woman in Black 2: Angel of Death", "year" : 2014, "tomato" : { "meter" : 21 } }
+{ "title" : "Alien Outpost", "year" : 2014, "tomato" : { "meter" : 15 } }
+
+<i><b>SKIP-SORT-LIMIT - The order of placement doesn't matter. It is always SORT followed by SKIP, which is followed by LIMIT</i></b>
+db.movieDetails.find({$and:[{"tomato.meter":{$exists:true}},{year:{$in:[2015,2016,2014]}}]},{_id:0,title:1,year:1,"tomato.meter":1}).sort({"tomato.meter":-1}).limit(5)
+{ "title" : "Wild Tales", "year" : 2014, "tomato" : { "meter" : 95 } }
+{ "title" : "Slow West", "year" : 2015, "tomato" : { "meter" : 92 } }
+{ "title" : "Dawn of the Planet of the Apes", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Wild", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Big Hero 6", "year" : 2014, "tomato" : { "meter" : 89 } }
+
+db.movieDetails.find({$and:[{"tomato.meter":{$exists:true}},{year:{$in:[2015,2016,2014]}}]},{_id:0,title:1,year:1,"tomato.meter":1}).sort({"tomato.meter":-1}).limit(5).skip(2)
+{ "title" : "Dawn of the Planet of the Apes", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Wild", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Big Hero 6", "year" : 2014, "tomato" : { "meter" : 89 } }
+{ "title" : "Gone Girl", "year" : 2014, "tomato" : { "meter" : 88 } }
+{ "title" : "Big Eyes", "year" : 2014, "tomato" : { "meter" : 72 } }
+
+db.movieDetails.find({$and:[{"tomato.meter":{$exists:true}},{year:{$in:[2015,2016,2014]}}]},{_id:0,title:1,year:1,"tomato.meter":1}).skip(2).limit(5).sort({"tomato.meter":-1})
+{ "title" : "Dawn of the Planet of the Apes", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Wild", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Big Hero 6", "year" : 2014, "tomato" : { "meter" : 89 } }
+{ "title" : "Gone Girl", "year" : 2014, "tomato" : { "meter" : 88 } }
+{ "title" : "Big Eyes", "year" : 2014, "tomato" : { "meter" : 72 } }
+
+db.movieDetails.find({$and:[{"tomato.meter":{$exists:true}},{year:{$in:[2015,2016,2014]}}]},{_id:0,title:1,year:1,"tomato.meter":1}).limit(5).skip(2).sort({"tomato.meter":-1})
+{ "title" : "Dawn of the Planet of the Apes", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Wild", "year" : 2014, "tomato" : { "meter" : 90 } }
+{ "title" : "Big Hero 6", "year" : 2014, "tomato" : { "meter" : 89 } }
+{ "title" : "Gone Girl", "year" : 2014, "tomato" : { "meter" : 88 } }
+{ "title" : "Big Eyes", "year" : 2014, "tomato" : { "meter" : 72 } }
+
+
+</pre>
