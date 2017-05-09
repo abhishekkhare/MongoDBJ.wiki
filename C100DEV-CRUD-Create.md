@@ -44,7 +44,9 @@ db.products.insert(
 ==>{"_id" : 11, "item" : "pencil", "qty" : 50, "type" : "no.2" }
 { "_id" : ObjectId("51e0373c6f35bd826f47e9a0"), "item" : "pen", "qty" : 20 }
 { "_id" : ObjectId("51e0373c6f35bd826f47e9a1"), "item" : "eraser", "qty" : 25 }</pre>
--------------------------------------------------------------------------------------------------------------------------
+
+<b><i>Notice when inserting multiple documents with a single insert, the multiple documents are given as an array.</i></b>
+
 <pre>
 db.products.drop()
 db.products.insert(
@@ -69,7 +71,7 @@ db.products.find()
 { "_id" : 23, "item" : "lamp", "qty" : 20, "type" : "floor" }
 { "_id" : 24, "item" : "bulk", "qty" : 100 }
 </pre>
-<i>Notice that with ordered false, the operation continues, even if a duplicate _id is found</i>
+<b><i>Notice that with ordered false, the operation continues, even if a duplicate _id is found</i></b>
 - More Examples:
 <pre>
 db.moviesScratch.insertOne({ "title": "Rocky", "year": "1976", "imdb": "tt0075148"});
@@ -109,7 +111,7 @@ db.inventory.insertMany([
 	]
 }
 </pre>
-<i>If the collection does not currently exist, insert operations will create the collection.In MongoDB, each document stored in a collection requires a unique _id field that acts as a primary key. If an inserted document omits the _id field, the MongoDB driver automatically generates an ObjectId for the _id field.All write operations in MongoDB are atomic on the level of a single document.<i>
+<i>If the collection does not currently exist, insert operations will create the collection.In MongoDB, each document stored in a collection requires a unique _id field that acts as a primary key. If an inserted document omits the _id field, the MongoDB driver automatically generates an ObjectId for the _id field.<b>All write operations in MongoDB are atomic on the level of a single document.</b><i>
 <pre>
 db.moviesScratch.insertMany(
     [
@@ -210,7 +212,7 @@ db.moviesScratch.find()
 { "_id" : "tt0084726", "title" : "Star Trek II: The Wrath of Khan", "year" : 1982, "type" : "movie" }
 { "_id" : "tt0796366", "title" : "Star Trek", "year" : 2009, "type" : "movie" }
 </pre>
-<i>Two document were inserted before the duplicate was found and the insert process was stopped.</i>
+<b><i>Two document were inserted before the duplicate was found and the insert process was stopped.</b></i>
 <pre>
 db.moviesScratch.drop()
 db.moviesScratch.insertMany(
@@ -329,7 +331,7 @@ BulkWriteResult({
 db.products.save( [{ _id: 103, item: "water", qty: 33 },{ _id: 105, item: "ice", qty: 31 },{ _id: 107, item: "steam", qty: 32 } ],{"ordered": false })
 
 </pre>
-<i>Save can be used to insert a single document or an array of documents. It also allows the ordered:false option, to continue insert even if an error occurs.</i>
+<b><i>Save can be used to insert a single document or an array of documents. It also allows the ordered:false option, to continue insert even if an error occurs.</i></b>
 
 5. **db.collection.update()** - will insert documents in some circumstances ("upserts").
 <pre>
