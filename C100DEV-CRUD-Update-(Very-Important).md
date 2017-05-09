@@ -5,6 +5,25 @@
 
 All update() operations for a sharded collection must include the shard key or the _id field in the query specification. update() operations without the shard key or the _id field return an error.
 
+- **db.collection.save()** - Updates an existing document or inserts a new document, depending on its document parameter.
+<pre>
+db.products.save( { item: "book", qty: 40 } )
+db.products.find()
+{ "_id" : ObjectId("59115e557a4618ba0a105571"), "item" : "book", "qty" : 40 }
+
+db.products.save( { _id: 100, item: "water", qty: 30 } )
+db.products.find()
+{ "_id" : ObjectId("59115e557a4618ba0a105571"), "item" : "book", "qty" : 40 }
+{ "_id" : 100, "item" : "water", "qty" : 30 }
+
+db.products.save( { _id : 100, item : "juice" } )
+db.products.find()
+{ "_id" : ObjectId("59115e557a4618ba0a105571"), "item" : "book", "qty" : 40 }
+{ "_id" : 100, "item" : "juice" }
+
+</pre>
+
+
 - **db.collection.updateOne(filter, update, options)** - updateOne() updates the first matching document in the collection that matches the filter, using the update instructions to apply modifications. If upsert: true and no documents match the filter, updateOne() creates a new document based on the filter criteria and update modifications.
 <pre>
 db.collection.updateOne(
@@ -46,11 +65,52 @@ db.collection.updateMany(
 </pre>
 **Examples**
 <pre>
-1. db.movieDetails.find({title: "The Martian"}).pretty()
-2. db.movieDetails.updateOne({title: "The Martian"},{$unset:{poster: ""}})
-3. db.movieDetails.updateOne({title: "The Martian"},{$unset:{awards: ""}})
-4. db.movieDetails.updateOne({title: "The Martian"},{ $set: {poster: "http://ia.media-imdb.com/images/M/MV5BMTc2MTQ3MDA1Nl5BMl5BanBnXkFtZTgwODA3OTI4NjE@._V1_SX300.jpg"} })
-5. db.movieDetails.updateOne({title: "The Martian"},{ $set: { "awards" : {"wins" : 8,"nominations" : 14,"text" : "Nominated for 3 Golden Globes. Another 8 wins & 14 nominations." } } });
+1. db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,poster:1,_id:0,awards:1}).pretty()
+{
+	"title" : "Har Dil Jo Pyar Karega...",
+	"poster" : "http://ia.media-imdb.com/images/M/MV5BMjY1NzQ4NzM2OF5BMl5BanBnXkFtZTcwMzY1ODgzMQ@@._V1_SX300.jpg"
+        "awards" : {
+		"wins" : 1,
+		"nominations" : 3,
+		"text" : "1 win & 3 nominations."
+	}
+}
+
+2. db.movieDetails.updateOne({title: "Har Dil Jo Pyar Karega..."},{$unset:{poster: ""}})
+db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,poster:1,_id:0}).pretty()
+{
+	"title" : "Har Dil Jo Pyar Karega...",
+	"awards" : {
+		"wins" : 1,
+		"nominations" : 3,
+		"text" : "1 win & 3 nominations."
+	}
+}
+
+3. db.movieDetails.updateOne({title: "Har Dil Jo Pyar Karega..."},{$unset:{awards: ""}})
+db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,poster:1,_id:0,awards:1}).pretty()
+{ "title" : "Har Dil Jo Pyar Karega..." }
+
+4. db.movieDetails.updateOne({title: "Har Dil Jo Pyar Karega..."},{$set:{poster: "http://ia.media-imdb.com/images/M/MV5BMjY1NzQ4NzM2OF5BMl5BanBnXkFtZTcwMzY1ODgzMQ@@._V1_SX300.jpg"}})
+db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,poster:1,_id:0,awards:1}).pretty()
+{
+	"title" : "Har Dil Jo Pyar Karega...",
+	"poster" : "http://ia.media-imdb.com/images/M/MV5BMjY1NzQ4NzM2OF5BMl5BanBnXkFtZTcwMzY1ODgzMQ@@._V1_SX300.jpg"
+}
+
+5. db.movieDetails.updateOne({title: "Har Dil Jo Pyar Karega..."},{ $set: {"awards" : {"wins" : 1,"nominations" : 3,"text" : "1 win & 3 nominations."} }})
+
+db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,poster:1,_id:0,awards:1}).pretty()
+{
+	"title" : "Har Dil Jo Pyar Karega...",
+	"poster" : "http://ia.media-imdb.com/images/M/MV5BMjY1NzQ4NzM2OF5BMl5BanBnXkFtZTcwMzY1ODgzMQ@@._V1_SX300.jpg",
+	"awards" : {
+		"wins" : 1,
+		"nominations" : 3,
+		"text" : "1 win & 3 nominations."
+	}
+}
+
 </pre>
 
 ### Operators
@@ -60,9 +120,74 @@ db.collection.updateMany(
 
 <pre>
 {$inc:{field1:amount1,field2:amount2,...}}
-1. db.products.updateMany({_id:103},{$inc:{qty:-2}})
-2. db.products.updateMany({_id:103},{$inc:{"metrics.orders":1}})
-3. db.products.updateMany({sku:"abc123"},{$inc:{quantity:-2,"metrics.orders":1}})
+db.movieDetails.find({$and:[{year:{$in:[2016,2015]}},{tomato:{$exists:true}},{runtime:{$exists:true}}]},{_id:0,title:1,year:1,"tomato.meter":1,runtime:1,awards:1}).pretty()
+{
+	"title" : "Slow West",
+	"year" : 2015,
+	"runtime" : 84,
+	"tomato" : {
+		"meter" : 92
+	},
+	"awards" : {
+		"wins" : 2,
+		"nominations" : 9,
+		"text" : "2 wins & 9 nominations."
+	}
+}
+{
+	"title" : "Bound to Vengeance",
+	"year" : 2015,
+	"runtime" : 93,
+	"awards" : {
+		"wins" : 0,
+		"nominations" : 0,
+		"text" : ""
+	}
+}
+{
+	"title" : "Woman in Gold",
+	"year" : 2015,
+	"runtime" : 109,
+	"tomato" : {
+		"meter" : 54
+	},
+	"awards" : {
+		"wins" : 0,
+		"nominations" : 1,
+		"text" : "1 nomination."
+	}
+}
+{
+	"title" : "Jurassic World",
+	"year" : 2015,
+	"runtime" : 124,
+	"tomato" : {
+		"meter" : 71
+	},
+	"awards" : {
+		"wins" : 1,
+		"nominations" : 10,
+		"text" : "1 win & 10 nominations."
+	}
+}
+{
+	"title" : "Run All Night",
+	"year" : 2015,
+	"runtime" : 114,
+	"tomato" : {
+		"meter" : 61
+	},
+	"awards" : {
+		"wins" : 0,
+		"nominations" : 0,
+		"text" : ""
+	}
+}
+1. db.movieDetails.updateMany({$and:[{year:{$in:[2016,2015]}},{tomato:{$exists:true}},{runtime:{$exists:true}}]},{$inc:{runtime:-2}})
+2. db.movieDetails.updateMany({$and:[{year:{$in:[2016,2015]}},{tomato:{$exists:true}},{runtime:{$exists:true}}]},{$inc:{"tomato.meter":-2}}) <b>This will fail, since one of the document does not have tomato.</b>
+3. db.movieDetails.updateMany({$and:[{year:{$in:[2016,2015]}},{"tomato.meter":{$exists:true}},{runtime:{$exists:true}}]},{$inc:{"tomato.meter":-2}})
+
+3. db.movieDetails.updateMany({$and:[{year:{$in:[2016,2015]}},{"tomato.meter":{$exists:true}},{runtime:{$exists:true}}]},{$inc:{"tomato.meter":-2, runtime:2}})
 4. db.movieDetails.updateOne({title: "The Martian"},{$inc:{"tomato.reviews":3,"tomato.userReviews":25}}) [increases the review count by 3 and userReviews count by 25]
 </pre>
 
@@ -78,14 +203,100 @@ db.collection.updateMany(
 - **$rename** - The $rename operator updates the name of a field. The new field name must differ from the existing field name. To specify a <field> in an embedded document, use dot notation. <u>The $rename operator logically performs an $unset of both the old name and the new name, and then performs a $set operation with the new name. As such, the operation may not preserve the order of the fields in the document; i.e. the renamed field may move within the document. If the document already has a field with the <newName>, the $rename operator removes that field and renames the specified <field> to <newName>. If the field to rename does not exist in a document, $rename does nothing . For fields in embedded documents, the $rename operator can rename these fields as well as move the fields in and out of embedded documents. $rename does not work if these fields are in array elements.</u>.
 <pre>
 {$rename:{field1:newName1,field2:newName2,...}}
-1. db.students1.updateMany({},{$rename:{"nmae":"name"}})
-2. db.students1.update({_id:1},{$rename:{"name.first":"name.fname"}})
-3. db.students.update({_id:1},{$rename:{'wife':'spouse'}})
+
+db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,poster:1,_id:0,actors:1,awards:1}).pretty()
+{
+	"title" : "Har Dil Jo Pyar Karega...",
+	"actors" : [
+		"Salman Khan",
+		"Preity Zinta",
+		"Rani Mukerji",
+		"Shah Rukh Khan"
+	],
+	"poster" : "http://ia.media-imdb.com/images/M/MV5BMjY1NzQ4NzM2OF5BMl5BanBnXkFtZTcwMzY1ODgzMQ@@._V1_SX300.jpg",
+	"awards" : {
+		"wins" : 1,
+		"nominations" : 3,
+		"text" : "1 win & 3 nominations."
+	}
+}
+
+1. db.movieDetails.updateMany({title: "Har Dil Jo Pyar Karega..."},{$rename:{"poster":"photo"}}) <b>Quotes are required</b>
+db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,photo:1,_id:0,actors:1,awards:1}).pretty()
+{
+	"actors" : [
+		"Salman Khan",
+		"Preity Zinta",
+		"Rani Mukerji",
+		"Shah Rukh Khan"
+	],
+	"awards" : {
+		"wins" : 1,
+		"nominations" : 3,
+		"text" : "1 win & 3 nominations."
+	},
+	"title" : "Har Dil Jo Pyar Karega...",
+	"photo" : "http://ia.media-imdb.com/images/M/MV5BMjY1NzQ4NzM2OF5BMl5BanBnXkFtZTcwMzY1ODgzMQ@@._V1_SX300.jpg"
+}
+
+2. db.movieDetails.updateMany({title: "Har Dil Jo Pyar Karega..."},{$rename:{"awards.wins":"awards.winner"}})
+db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,photo:1,_id:0,actors:1,awards:1}).pretty()
+{
+	"actors" : [
+		"Salman Khan",
+		"Preity Zinta",
+		"Rani Mukerji",
+		"Shah Rukh Khan"
+	],
+	"awards" : {
+		"nominations" : 3,
+		"text" : "1 win & 3 nominations.",
+		"winner" : 1
+	},
+	"title" : "Har Dil Jo Pyar Karega...",
+	"photo" : "http://ia.media-imdb.com/images/M/MV5BMjY1NzQ4NzM2OF5BMl5BanBnXkFtZTcwMzY1ODgzMQ@@._V1_SX300.jpg"
+}
+
+3. db.movieDetails.updateMany({title: "Har Dil Jo Pyar Karega..."},{$rename:{"awards.winner":"winner"}})
+db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,photo:1,_id:0,actors:1,awards:1,winner:1}).pretty()
+{
+	"actors" : [
+		"Salman Khan",
+		"Preity Zinta",
+		"Rani Mukerji",
+		"Shah Rukh Khan"
+	],
+	"awards" : {
+		"nominations" : 3,
+		"text" : "1 win & 3 nominations."
+	},
+	"title" : "Har Dil Jo Pyar Karega...",
+	"photo" : "http://ia.media-imdb.com/images/M/MV5BMjY1NzQ4NzM2OF5BMl5BanBnXkFtZTcwMzY1ODgzMQ@@._V1_SX300.jpg",
+	"winner" : 1
+}
+db.movieDetails.updateMany({title: "Har Dil Jo Pyar Karega..."},{$rename:{"actors":"hero"}})
+db.movieDetails.find({title: "Har Dil Jo Pyar Karega..."},{title:1,photo:1,_id:0,hero:1,awards:1,winner:1}).pretty()
+{
+	"awards" : {
+		"nominations" : 3,
+		"text" : "1 win & 3 nominations."
+	},
+	"title" : "Har Dil Jo Pyar Karega...",
+	"photo" : "http://ia.media-imdb.com/images/M/MV5BMjY1NzQ4NzM2OF5BMl5BanBnXkFtZTcwMzY1ODgzMQ@@._V1_SX300.jpg",
+	"winner" : 1,
+	"hero" : [
+		"Salman Khan",
+		"Preity Zinta",
+		"Rani Mukerji",
+		"Shah Rukh Khan"
+	]
+}
 </pre>
 
 - **$setOnInsert** - If an update operation with upsert: true results in an insert of a document, then $setOnInsert assigns the specified values to the fields in the document. If the update operation does not result in an insert, $setOnInsert does nothing. To specify a <field> in an embedded document or in an array, use dot notation.
 <pre>
 - db.collection.update(query,{$setOnInsert:{field1:value1,...}},{upsert:true})
+
 1. db.products.find({_id:1})
 2. db.products.update({_id:1},{$set:{item:"apple"},$setOnInsert:{defaultQty:100}},{upsert:true}) 
 3. db.products.find({_id:1})
@@ -107,6 +318,7 @@ db.products.find({_id:100})
 2. db.products.update({_id:100},{$set:{quantity:501,details:{model:"14Q4",make:"xyza"},tags:["coats","outerwear","clothing"]}}) [updates the existing field values.]
 db.products.find({_id:100})
 { "_id" : 100, "quantity" : 501, "details" : { "model" : "14Q4", "make" : "xyza" }, "tags" : [ "coats", "outerwear", "clothing" ] }
+
 3. db.products.update({_id:100},{$set:{quantity:500,details:{model:"14Q4",make:"xyza",season:"winter"},tags:["coats","outerwear","clothing","fashion"]}}) [adds the new value to the document(season:"winter") and array("fashion")].
 db.products.find({_id:100})
 { "_id" : 100, "quantity" : 500, "details" : { "model" : "14Q4", "make" : "xyza", "season" : "winter" }, "tags" : [ "coats", "outerwear", "clothing", "fashion" ] }
@@ -175,6 +387,7 @@ db.products.find({_id:3})
 - **$currentDate** - ?????
 
 2. **Array Update Operators** 
+
 - **$** - `{"<array>.$":value}` - The positional $ operator identifies an element in an array to update without explicitly specifying the position of the element in the array.
        * the positional $ operator acts as a placeholder for the first element that matches the query document
        * the array field must appear as part of the query document.
@@ -196,7 +409,7 @@ db.students.find({_id:1})
 
 3. db.students.update({ _id: 1, grades: 82 },{ $set:{"grades":82}})
 db.students.find({_id:1})
-{ "_id" : 1, "grades" : 82 }
+{ "_id" : 1, "grades" : 82 } [Array has be removed and single field grades is created with value 82]
 
 4. db.students.find({_id:4}).pretty()
 {
