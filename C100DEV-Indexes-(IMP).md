@@ -1252,6 +1252,19 @@ The following operations can use the index to get the sort order:
 
 <b>As the last operation shows, only the index fields preceding the sort subset must have the equality conditions in the query document; the other index fields may specify other conditions. If the query does not specify an equality condition on an index prefix that precedes or overlaps with the sort specification, the operation will not efficiently use the index. </b>
 
+<pre>
+drop all indexes on bar collection.
+db.bar.createIndex({ a: 1 , b: 1, c: 1 })
+db.bar.find( { a: 5 } ).sort( { b: 1, c: 1 } ).explain() [IXSCAN NO IN memory sort]
+db.bar.find( { b: 3, a: 4 } ).sort( { c: 1 } ).explain() [IXSCAN NO IN memory sort - since both a and b have equality]
+db.bar.find( { a: 5, b: { $lt: 3} } ).sort( { b: 1 } ).explain() [IXSCAN NO IN memory sort - since a has equality]
+db.bar.find( { a: { $lt: 3} , b: { $lt: 3} } ).sort( { b: 1 } ).explain() [IXSCAN but in memory sort since 'a' does not have equality]
+db.bar.find( { a: { $lt: 3} , b:3 } ).sort( { c: 1 } ).explain() [IXSCAN but in memory sort since 'a' does not have 
+equality]
+db.bar.find( { a: 5, b: { $lt: 3} } ).sort( { c: 1 } ).explain() [IXSCAN but in memory sort since 'b' does not have 
+equality]
+</pre>
+
 **The .explain() Methods**
 - **cursor.explain(verbosity)** - Provides information on the query plan for the db.collection.find() method.
 - verbose: 
@@ -1303,7 +1316,7 @@ for ( i = 0; i < 100; i++) {
 16. db.example.dropIndex({a:1,b:1})
 17. exp.find({a:12,b:88}).sort({b:1}) [see this and focus on executionStats- nReturned,executionTimeMillis,totalKeysExamined,totalDocsExamined]
 18. db.example.dropIndex({b:1})
-19. exp.find({a:12,b:88}).sort({b:1}) [see this and focus on executionStats- nReturned,executionTimeMillis,totalKeysExamined,totalDocsExamined]
+19. exp.find({a:12,b:88}).sort({b:1}) [see this and focus on executionStats- nReturned,executionTimeMillis,totalKeysExamined,totalDocsExamined] [Notice Index scan with no in memory sort]
 20. db.example.createIndex({a:1,b:1})
 21. db.example.createIndex({b:1})
 23. var exp = db.example.explain("allPlansExecution")
@@ -1313,7 +1326,7 @@ for ( i = 0; i < 100; i++) {
 **Selecting an Index**
 [Choosing an Index](https://university.mongodb.com/videos/y/JyQlxDc549c)
 [Efficiency of Index Use](https://university.mongodb.com/videos/y/JJmIf0pn100)
-[Query Plans](https://docs.mongodb.com/manual/core/query-plans/?_ga=1.173575146.818892216.1490746431)
+
 
 **Covered Queries**
 A covered query is a query that can be satisfied entirely using an index and does not have to examine any documents. An index covers a query when both of the following apply:
@@ -1323,9 +1336,8 @@ A covered query is a query that can be satisfied entirely using an index and doe
 
 An index cannot cover a query if:
 
-    any of the indexed fields in any of the documents in the collection includes an array. If an indexed field is an array, the index becomes a multi-key index and cannot support a covered query.
-
-    any of the indexed fields in the query predicate or returned in the projection are fields in embedded documents.
+- any of the indexed fields in any of the documents in the collection includes an array. If an indexed field is an array, the index becomes a multi-key index and cannot support a covered query.
+- any of the indexed fields in the query predicate or returned in the projection are fields in embedded documents.
 
 <pre>
 1. db.example.find({a:12,b:88}).sort({b:1}).explain("executionStats") 
@@ -1346,8 +1358,10 @@ An index cannot cover a query if:
 
 **Indexing Strategies**
 - The best indexes for your application must take a number of factors into account, including the kinds of queries you expect, the ratio of reads to writes, and the amount of free memory on your system.
-- Generally, MongoDB only uses one index to fulfill most queries. However, each clause of an $or query may use a different index, and starting in 2.6, MongoDB can use an intersection of multiple indexes.
+- Generally, MongoDB only uses one index to fulfill most queries. <b>However, each clause of an $or query may use a different index, and starting in 2.6, MongoDB can use an intersection of multiple indexes.<b>
+
 - *Create Indexes to Support Your Queries* - An index supports a query when the index contains all the fields scanned by the query. Creating indexes that supports queries results in greatly increased query performance.An index supports a query when the index contains all the fields scanned by the query. The query scans the index and not the collection. Creating indexes that support queries results in greatly increased query performance.
+
 - *Use Indexes to Sort Query Results* - To support efficient queries, use the strategies here when you specify the sequential order and sort order of index fields. In MongoDB, sort operations can obtain the sort order by retrieving documents based on the ordering in an index. If the query planner cannot obtain the sort order from an index, it will sort the results in memory. Sort operations that use an index often have better performance than those that do not use an index. In addition, sort operations that do not use an index will abort when they use 32 megabytes of memory.If an ascending or a descending index is on a single field, the sort operation on the field can be in either direction.You can specify a sort on all the keys of the index or on a subset; however, the sort keys must be listed in the same order as they appear in the index. If the sort keys correspond to the index keys or an index prefix, MongoDB can use the index to sort the query results. A prefix of a compound index is a subset that consists of one or more keys at the start of the index key pattern.An index can support sort operations on a non-prefix subset of the index key pattern. To do so, the query must include equality conditions on all the prefix keys that precede the sort keys. Its best to avoid in-memory sorts.
 - *Ensure Indexes Fit in RAM* - When your index fits in RAM, the system can avoid reading the index from disk and you get the fastest processing.
 - *Create Queries that Ensure Selectivity* - Selectivity is the ability of a query to narrow results using the index. Selectivity allows MongoDB to use the index for a larger portion of the work associated with fulfilling the query.Selectivity is the ability of a query to narrow results using the index. Effective indexes are more selective and allow MongoDB to use the index for a larger portion of the work associated with fulfilling the query. To ensure selectivity, write queries that limit the number of possible documents with the indexed field. Write queries that are appropriately selective relative to your indexed data.
@@ -1383,6 +1397,7 @@ db.collection.insert( { a: [ { b: 5 }, { b: 5 } ] } )
 <li>MongoDB cannot create a unique index on the specified index field(s) if the collection already contains data that would violate the unique constraint for the index.
 </li>
 <li>(Query 1)The unique constraint applies to separate documents in the collection. That is, the unique index prevents separate documents from having the same value for the indexed key, but the index does not prevent a document from having multiple elements or embedded documents in an indexed array from having the same value. In the case of a single document with repeating values, the repeated value is inserted into the index only once.</li>
+
 <li>If a document does not have a value for the indexed field in a unique index, the index will store a null value for this document. Because of the unique constraint, MongoDB will only permit one document that lacks the indexed field. If there is more than one document without a value for the indexed field or is missing the indexed field, the index build will fail with a duplicate key error.</li>
 </i>
 <br>
