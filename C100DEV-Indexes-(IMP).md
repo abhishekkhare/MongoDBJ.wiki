@@ -216,7 +216,42 @@ db.bar.getIndexes()
 		"ns" : "m101.bar"
 	}
 ]
-
+db.bar.find().sort({a:1,b:1}).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"$and" : [ ]
+		},
+		"winningPlan" : {
+			"stage" : "SORT",
+			"sortPattern" : {
+				"a" : 1,
+				"b" : 1
+			},
+			"inputStage" : {
+				"stage" : "SORT_KEY_GENERATOR",
+				"inputStage" : {
+					"stage" : "COLLSCAN",
+					"filter" : {
+						"$and" : [ ]
+					},
+					"direction" : "forward"
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
 4. db.bar.createIndex( { a: 1,b:1 } )
 db.bar.getIndexes()
 [
@@ -246,12 +281,559 @@ db.bar.getIndexes()
 		"ns" : "m101.bar"
 	}
 ]
-5. 
+5. db.bar.find().sort({a:1,b:1}).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"$and" : [ ]
+		},
+		"winningPlan" : {
+			"stage" : "FETCH",
+			"inputStage" : {
+				"stage" : "IXSCAN",
+				"keyPattern" : {
+					"a" : 1,
+					"b" : 1
+				},
+				"indexName" : "a_1_b_1",
+				"isMultiKey" : false,
+				"isUnique" : false,
+				"isSparse" : false,
+				"isPartial" : false,
+				"indexVersion" : 1,
+				"direction" : "forward",
+				"indexBounds" : {
+					"a" : [
+						"[MinKey, MaxKey]"
+					],
+					"b" : [
+						"[MinKey, MaxKey]"
+					]
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+
+6. db.bar.find().sort({b:1,a:1}).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"$and" : [ ]
+		},
+		"winningPlan" : {
+			"stage" : "SORT",
+			"sortPattern" : {
+				"b" : 1,
+				"a" : 1
+			},
+			"inputStage" : {
+				"stage" : "SORT_KEY_GENERATOR",
+				"inputStage" : {
+					"stage" : "COLLSCAN",
+					"filter" : {
+						"$and" : [ ]
+					},
+					"direction" : "forward"
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+
+7. db.bar.find().sort({b:-1,a:-1}).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"$and" : [ ]
+		},
+		"winningPlan" : {
+			"stage" : "SORT",
+			"sortPattern" : {
+				"b" : -1,
+				"a" : -1
+			},
+			"inputStage" : {
+				"stage" : "SORT_KEY_GENERATOR",
+				"inputStage" : {
+					"stage" : "COLLSCAN",
+					"filter" : {
+						"$and" : [ ]
+					},
+					"direction" : "forward"
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+
+db.bar.dropIndex({a:1})
+db.bar.dropIndex({a:1,b:1})
+db.bar.createIndex( { a: 1 } )
+db.bar.createIndex( { c: 1,b:1,a:1 } )
+db.bar.getIndexes()
+[
+	{
+		"v" : 1,
+		"key" : {
+			"_id" : 1
+		},
+		"name" : "_id_",
+		"ns" : "video.bar"
+	},
+	{
+		"v" : 1,
+		"key" : {
+			"a" : 1
+		},
+		"name" : "a_1",
+		"ns" : "video.bar"
+	},
+	{
+		"v" : 1,
+		"key" : {
+			"c" : 1,
+			"b" : 1,
+			"a" : 1
+		},
+		"name" : "c_1_b_1_a_1",
+		"ns" : "video.bar"
+	}
+]
+8 . db.bar.find( { b : 1 } ).sort( { c : 1, a : 1 } ).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"b" : {
+				"$eq" : 1
+			}
+		},
+		"winningPlan" : {
+			"stage" : "SORT",
+			"sortPattern" : {
+				"c" : 1,
+				"a" : 1
+			},
+			"inputStage" : {
+				"stage" : "SORT_KEY_GENERATOR",
+				"inputStage" : {
+					"stage" : "COLLSCAN",
+					"filter" : {
+						"b" : {
+							"$eq" : 1
+						}
+					},
+					"direction" : "forward"
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+
+9 db.bar.find( { c : 1 } ).sort( { a : 1, b : 1 } ).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"c" : {
+				"$eq" : 1
+			}
+		},
+		"winningPlan" : {
+			"stage" : "SORT",
+			"sortPattern" : {
+				"a" : 1,
+				"b" : 1
+			},
+			"inputStage" : {
+				"stage" : "SORT_KEY_GENERATOR",
+				"inputStage" : {
+					"stage" : "FETCH",
+					"inputStage" : {
+						"stage" : "IXSCAN",
+						"keyPattern" : {
+							"c" : 1,
+							"b" : 1,
+							"a" : 1
+						},
+						"indexName" : "c_1_b_1_a_1",
+						"isMultiKey" : false,
+						"isUnique" : false,
+						"isSparse" : false,
+						"isPartial" : false,
+						"indexVersion" : 1,
+						"direction" : "forward",
+						"indexBounds" : {
+							"c" : [
+								"[1.0, 1.0]"
+							],
+							"b" : [
+								"[MinKey, MaxKey]"
+							],
+							"a" : [
+								"[MinKey, MaxKey]"
+							]
+						}
+					}
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+
+10 db.bar.find( { a : 1 } ).sort( { b : 1, c : 1 } ).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"a" : {
+				"$eq" : 1
+			}
+		},
+		"winningPlan" : {
+			"stage" : "SORT",
+			"sortPattern" : {
+				"b" : 1,
+				"c" : 1
+			},
+			"inputStage" : {
+				"stage" : "SORT_KEY_GENERATOR",
+				"inputStage" : {
+					"stage" : "FETCH",
+					"inputStage" : {
+						"stage" : "IXSCAN",
+						"keyPattern" : {
+							"a" : 1
+						},
+						"indexName" : "a_1",
+						"isMultiKey" : false,
+						"isUnique" : false,
+						"isSparse" : false,
+						"isPartial" : false,
+						"indexVersion" : 1,
+						"direction" : "forward",
+						"indexBounds" : {
+							"a" : [
+								"[1.0, 1.0]"
+							]
+						}
+					}
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+
+11 db.bar.find( { c : 1 } ).sort( { b : 1, a : 1 } ).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"c" : {
+				"$eq" : 1
+			}
+		},
+		"winningPlan" : {
+			"stage" : "FETCH",
+			"inputStage" : {
+				"stage" : "IXSCAN",
+				"keyPattern" : {
+					"c" : 1,
+					"b" : 1,
+					"a" : 1
+				},
+				"indexName" : "c_1_b_1_a_1",
+				"isMultiKey" : false,
+				"isUnique" : false,
+				"isSparse" : false,
+				"isPartial" : false,
+				"indexVersion" : 1,
+				"direction" : "forward",
+				"indexBounds" : {
+					"c" : [
+						"[1.0, 1.0]"
+					],
+					"b" : [
+						"[MinKey, MaxKey]"
+					],
+					"a" : [
+						"[MinKey, MaxKey]"
+					]
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+db.bar.createIndex( { a:1,b:1 } )
+12 db.bar.find( { c : 1 } ).sort( { a : 1, b : 1 } ).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"c" : {
+				"$eq" : 1
+			}
+		},
+		"winningPlan" : {
+			"stage" : "SORT",
+			"sortPattern" : {
+				"a" : 1,
+				"b" : 1
+			},
+			"inputStage" : {
+				"stage" : "SORT_KEY_GENERATOR",
+				"inputStage" : {
+					"stage" : "FETCH",
+					"inputStage" : {
+						"stage" : "IXSCAN",
+						"keyPattern" : {
+							"c" : 1,
+							"b" : 1,
+							"a" : 1
+						},
+						"indexName" : "c_1_b_1_a_1",
+						"isMultiKey" : false,
+						"isUnique" : false,
+						"isSparse" : false,
+						"isPartial" : false,
+						"indexVersion" : 1,
+						"direction" : "forward",
+						"indexBounds" : {
+							"c" : [
+								"[1.0, 1.0]"
+							],
+							"b" : [
+								"[MinKey, MaxKey]"
+							],
+							"a" : [
+								"[MinKey, MaxKey]"
+							]
+						}
+					}
+				}
+			}
+		},
+		"rejectedPlans" : [
+			{
+				"stage" : "FETCH",
+				"filter" : {
+					"c" : {
+						"$eq" : 1
+					}
+				},
+				"inputStage" : {
+					"stage" : "IXSCAN",
+					"keyPattern" : {
+						"a" : 1,
+						"b" : 1
+					},
+					"indexName" : "a_1_b_1",
+					"isMultiKey" : false,
+					"isUnique" : false,
+					"isSparse" : false,
+					"isPartial" : false,
+					"indexVersion" : 1,
+					"direction" : "forward",
+					"indexBounds" : {
+						"a" : [
+							"[MinKey, MaxKey]"
+						],
+						"b" : [
+							"[MinKey, MaxKey]"
+						]
+					}
+				}
+			}
+		]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+
+db.bar.createIndex( { c:1,a:1,b:1 } )
+13 db.bar.find( { c : 1 } ).sort( { a : 1, b : 1 } ).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.bar",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"c" : {
+				"$eq" : 1
+			}
+		},
+		"winningPlan" : {
+			"stage" : "FETCH",
+			"inputStage" : {
+				"stage" : "IXSCAN",
+				"keyPattern" : {
+					"c" : 1,
+					"a" : 1,
+					"b" : 1
+				},
+				"indexName" : "c_1_a_1_b_1",
+				"isMultiKey" : false,
+				"isUnique" : false,
+				"isSparse" : false,
+				"isPartial" : false,
+				"indexVersion" : 1,
+				"direction" : "forward",
+				"indexBounds" : {
+					"c" : [
+						"[1.0, 1.0]"
+					],
+					"a" : [
+						"[MinKey, MaxKey]"
+					],
+					"b" : [
+						"[MinKey, MaxKey]"
+					]
+				}
+			}
+		},
+		"rejectedPlans" : [
+			{
+				"stage" : "SORT",
+				"sortPattern" : {
+					"a" : 1,
+					"b" : 1
+				},
+				"inputStage" : {
+					"stage" : "SORT_KEY_GENERATOR",
+					"inputStage" : {
+						"stage" : "FETCH",
+						"inputStage" : {
+							"stage" : "IXSCAN",
+							"keyPattern" : {
+								"c" : 1,
+								"b" : 1,
+								"a" : 1
+							},
+							"indexName" : "c_1_b_1_a_1",
+							"isMultiKey" : false,
+							"isUnique" : false,
+							"isSparse" : false,
+							"isPartial" : false,
+							"indexVersion" : 1,
+							"direction" : "forward",
+							"indexBounds" : {
+								"c" : [
+									"[1.0, 1.0]"
+								],
+								"b" : [
+									"[MinKey, MaxKey]"
+								],
+								"a" : [
+									"[MinKey, MaxKey]"
+								]
+							}
+						}
+					}
+				}
+			}
+		]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
 </pre>
 <i>
 <li>Query 2 - Notice it uses COLLSCAN since no index on the table has been defined.</li>
 <li>if we run Query 2 after Query 3, still it will show COLLSCAN, since the index is created on only on 'a' and the sort uses both 'a' and 'b'</li>
 <li>if we run Query 2 after Query 4, now it shows "stage" : "IXSCAN", indicating the now the sort used index - 'a_1_b_1'</li>
+<li> Query 6 and 7 is still a COLLSCAN since the order of index is a-1_b_1, while the sort order required is b,a</li>
+<li>Query 8 is COLLSCAN since no index present as b_1 or b:1,c:1,a:1</li>
+<li>Query 9  IXSCAN because of index c:1,b:1,a:1 but has a SORT is still in memory since no index as c:1a:1,b:1</li>
+<li>Query 10 IXSCAN because of index a:1 but has a SORT is still in memory since no index as a:1,b:1,c1:1</li>
+<li>Query 11 IXSCAN because of index c:1,b:1,a:1 and no in memory sort since find has c and sort can now use c:1,b:1,a:1</li>
+<li>Query 12  IXSCAN because of index c:1,b:1,a:1 but has a SORT is still in memory since no index as c:1a:1,b:1. At anytime it will choose one index the satisfy the query.</li>
+<li>Query 13 IXSCAN because of index c:1,a:1,b:1 and no in memory sort since find has c and sort can now use c:1,a:1,b:1</li>
 </i>
 
 **Single Indexes**
@@ -270,6 +852,193 @@ db.records.find( { "location.city": "Albany", "location.state": "NY" } ).explain
 4. db.records.createIndex( { location: 1 } )
 db.records.find( { location: { city: "New York", state: "NY" } } ).explain()
 
+5. db.movieDetails.getIndexes()
+[
+	{
+		"v" : 1,
+		"key" : {
+			"_id" : 1
+		},
+		"name" : "_id_",
+		"ns" : "video.movieDetails"
+	},
+	{
+		"v" : 1,
+		"key" : {
+			"tomato" : 1
+		},
+		"name" : "tomato_1",
+		"ns" : "video.movieDetails"
+	}
+]
+
+6 db.movieDetails.find({"tomato.meter":{$gt:85}}).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.movieDetails",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"tomato.meter" : {
+				"$gt" : 85
+			}
+		},
+		"winningPlan" : {
+			"stage" : "COLLSCAN",
+			"filter" : {
+				"tomato.meter" : {
+					"$gt" : 85
+				}
+			},
+			"direction" : "forward"
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+7 db.movieDetails.find({"tomato":{
+		"meter" : 92,
+		"image" : "certified",
+		"rating" : 7.8,
+		"reviews" : 200,
+		"fresh" : 183,
+		"consensus" : "Shaun of the Dead cleverly balances scares and witty satire, making for a bloody good zombie movie with loads of wit.",
+		"userMeter" : 93,
+		"userRating" : 3.9,
+		"userReviews" : 494999
+	}}).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.movieDetails",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"tomato" : {
+				"$eq" : {
+					"meter" : 92,
+					"image" : "certified",
+					"rating" : 7.8,
+					"reviews" : 200,
+					"fresh" : 183,
+					"consensus" : "Shaun of the Dead cleverly balances scares and witty satire, making for a bloody good zombie movie with loads of wit.",
+					"userMeter" : 93,
+					"userRating" : 3.9,
+					"userReviews" : 494999
+				}
+			}
+		},
+		"winningPlan" : {
+			"stage" : "FETCH",
+			"inputStage" : {
+				"stage" : "IXSCAN",
+				"keyPattern" : {
+					"tomato" : 1
+				},
+				"indexName" : "tomato_1",
+				"isMultiKey" : false,
+				"isUnique" : false,
+				"isSparse" : false,
+				"isPartial" : false,
+				"indexVersion" : 1,
+				"direction" : "forward",
+				"indexBounds" : {
+					"tomato" : [
+						"[{ meter: 92.0, image: \"certified\", rating: 7.8, reviews: 200.0, fresh: 183.0, consensus: \"Shaun of the Dead cleverly balances scares and witty satire, making for a bloody good zombie movie with loads of wit.\", userMeter: 93.0, userRating: 3.9, userReviews: 494999.0 }, { meter: 92.0, image: \"certified\", rating: 7.8, reviews: 200.0, fresh: 183.0, consensus: \"Shaun of the Dead cleverly balances scares and witty satire, making for a bloody good zombie movie with loads of wit.\", userMeter: 93.0, userRating: 3.9, userReviews: 494999.0 }]"
+					]
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+
+8 db.movieDetails.createIndex({"tomato.meter":1})
+9 db.movieDetails.find({"tomato.meter":{$gt:85}}).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.movieDetails",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"tomato.meter" : {
+				"$gt" : 85
+			}
+		},
+		"winningPlan" : {
+			"stage" : "FETCH",
+			"inputStage" : {
+				"stage" : "IXSCAN",
+				"keyPattern" : {
+					"tomato.meter" : 1
+				},
+				"indexName" : "tomato.meter_1",
+				"isMultiKey" : false,
+				"isUnique" : false,
+				"isSparse" : false,
+				"isPartial" : false,
+				"indexVersion" : 1,
+				"direction" : "forward",
+				"indexBounds" : {
+					"tomato.meter" : [
+						"(85.0, inf.0]"
+					]
+				}
+			}
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+10 db.movieDetails.find({"tomato.reviews":{$gt:85}}).explain()
+{
+	"queryPlanner" : {
+		"plannerVersion" : 1,
+		"namespace" : "video.movieDetails",
+		"indexFilterSet" : false,
+		"parsedQuery" : {
+			"tomato.reviews" : {
+				"$gt" : 85
+			}
+		},
+		"winningPlan" : {
+			"stage" : "COLLSCAN",
+			"filter" : {
+				"tomato.reviews" : {
+					"$gt" : 85
+				}
+			},
+			"direction" : "forward"
+		},
+		"rejectedPlans" : [ ]
+	},
+	"serverInfo" : {
+		"host" : "Abhishek-MBP.hsd1.ca.comcast.net",
+		"port" : 27017,
+		"version" : "3.2.4",
+		"gitVersion" : "e2ee9ffcf9f5a94fad76802e28cc978718bb7a30"
+	},
+	"ok" : 1
+}
+
 </pre>
 <i>
 <li>Query 2 creates an ascending index on the score field of the records collection</li>
@@ -277,10 +1046,14 @@ db.records.find( { location: { city: "New York", state: "NY" } } ).explain()
 <li>You can create indexes on fields within embedded documents, just as you can index top-level fields in documents. Indexes on embedded fields differ from indexes on embedded documents, which include the full content up to the maximum index size of the embedded document in the index. Instead, indexes on embedded fields allow you to use a “dot notation,” to introspect into embedded documents.</li>
 <li>Query 3 operation creates an index on the location.state</li>
 <li>You can also create indexes on embedded document as a whole. Query 4 creates an index on the location field as a whole</li>
+<li>Query 6 sn a COLLSCAN since the index is on the embedded document, and not on any field of the document</li>
+<li>Query 7 is an IXSCAN since it can use the index of embedded document.</li>
+<li>Query 9 is an IXSCAN since now we have a embedded document field index that can be used</li>
+<li>Query 10 is a COLLSCAN since the index is on field meter and not review of the tomato embedded document</li>
 </i>
 
 
-**Compound Indexes** - MongoDB supports compound indexes, where a single index structure holds references to multiple fields [1] within a collection’s documents.
+**Compound Indexes** - MongoDB supports compound indexes, where a single index structure holds references to multiple fields within a collection’s documents.
 
 <pre>
 -  db.collection.createIndex( { field1: type, field2: type2, ... } )
@@ -338,18 +1111,18 @@ db.products.dropIndex("stock_1_item_1")
 
 </pre>
 <i>
-<li>The order of the fields listed in a compound index is important. Notice that Query 2,3,4 created separate indexes on the coolection</li>
+<li>The order of the fields listed in a compound index is important. Notice that Query 2,3,4 created separate indexes on the collection</li>
 </i>
 
 
 **Multikey Indexes** - To index a field that holds an array value, MongoDB creates an index key for each element in the array. These multikey indexes support efficient queries against array fields. Multikey indexes can be constructed over arrays that hold both scalar values (e.g. strings, numbers) and nested documents. MongoDB automatically creates a multikey index if any indexed field is an array; you do not need to explicitly specify the multikey type.
 
-- For a compound multikey index, each indexed document can have at most one indexed field whose value is an array. As such, you cannot create a compound multikey index if more than one to-be-indexed field of a document is an array. Or, if a compound multikey index already exists, you cannot insert a document that would violate this restriction.
+- <b>For a compound multikey index, each indexed document can have at most one indexed field whose value is an array. As such, you cannot create a compound multikey index if more than one to-be-indexed field of a document is an array. Or, if a compound multikey index already exists, you cannot insert a document that would violate this restriction.<b>
 
 - You cannot specify a multikey index as the shard key index. However, if the shard key index is a prefix of a compound index, the compound index is allowed to become a compound multikey index if one of the other keys (i.e. keys that are not part of the shard key) indexes an array. Compound multikey indexes can have an impact on performance.
 
 - Hashed indexes cannot be multikey.
-- A multikey index cannot support a covered query.
+- A multikey index cannot support a covered query.<b>
 
 <pre>
 1. db.inventory1.find()
@@ -368,9 +1141,17 @@ db.products.dropIndex("stock_1_item_1")
 { "_id" : 8, "type" : "food", "item" : "ddd", "ratings" : [ 9, 5 ] }
 { "_id" : 9, "type" : "food", "item" : "eee", "ratings" : [ 5, 9, 5 ] }
 [Index 5 points to document with _id 5,6,7,8 and 9] [Index 8  points to documents with _id 5 and 7] [Index 9 points to document with _id 5,6,7,8,9]
-
 5. db.inventory1.find( { ratings: [ 5, 9 ] } ).explain() ["stage" : "IXSCAN" - "indexName" : "ratings_1"]
 6. db.inventory1.find( { ratings: [ 9,5,8 ] } ).explain() [try it]
+
+db.inventory1.find({$and:[{ratings:{ $elemMatch:{$eq: 5}}},{item:{$gt:"ccc"}}]}).explain() [Index scan using ratings index]
+db.inventory1.find({ratings:{ $elemMatch:{$eq: 5}}}).sort({item:1}).explain() [Index scan but with in memory scan]
+db.inventory1.createIndex( { item: 1 } ) 
+db.inventory1.find({ratings:{ $elemMatch:{$eq: 5}}}).sort({item:1}).explain() [Index scan but with in memory scan, can use only one index]
+db.inventory1.createIndex( { ratings: 1, item: 1 } ) 
+db.inventory1.find({ratings:{ $elemMatch:{$eq: 5}}}).sort({item:1}).explain() [Winning plan uses the multikey compound index]
+
+
 7. db.inventory2.find().pretty()
 {
 	"_id" : 1,
@@ -444,8 +1225,9 @@ db.products.dropIndex("stock_1_item_1")
 9. db.inventory2.find( { "stock.size": "M" } ).explain() [see this - IXSCAN]
 10. db.inventory2.find( { "stock.size": "S", "stock.quantity": { $gt: 20 } } ).explain()  [see this - IXSCAN]
 11. db.inventory2.find( {"stock.quantity": { $gt: 20 } } ).explain() [see this - COLLSCAN, because the index is defined as - stock.size_1_stock.quantity_1]
-12. db.inventory2.find( { "stock.size": "M" } ).sort( { "stock.quantity": 1 } ) [?????]
-13. db.inventory2.find( ).sort( { "stock.size": 1, "stock.quantity": 1 } ).pretty() [?????]
+12. db.inventory2.find( { "stock.size": "M" } ).sort( { "stock.quantity": 1 } ) [IXSCAN, no in memory sort]
+db.inventory2.find( { "stock.size": "M" } ).sort( { "stock.color": 1 } ).explain() [IXSCAN, no in memory sort]
+13. db.inventory2.find( ).sort( { "stock.size": 1, "stock.quantity": 1 } ).explain() [IXSCAN, no in memory sort]
 </pre>
 <i>
 <li>In Query 5 - MongoDB can use the multikey index to find documents that have 5 at any position in the ratings array. 
@@ -454,11 +1236,11 @@ db.products.dropIndex("stock_1_item_1")
 </i>
 
 **Sorting with Indexes**
-
+<b>
 - If an ascending or a descending index is on a single field, the sort operation on the field can be in either direction.
 - You can specify a sort on all the keys of the index or on a subset; however, the sort keys must be listed in the same order as they appear in the index. For example, an index key pattern { a: 1, b: 1 } can support a sort on { a: 1, b: 1 } but not on { b: 1, a: 1 }.
 - For a query to use a compound index for a sort, the specified sort direction for all keys in the cursor.sort() document must match the index key pattern or match the inverse of the index key pattern. For example, an index key pattern { a: 1, b: -1 } can support a sort on { a: 1, b: -1 } and { a: -1, b: 1 } but not on { a: -1, b: -1 } or {a: 1, b: 1}.
-- <u>An index can support sort operations on a non-prefix subset of the index key pattern. To do so, the query must include equality conditions on all the prefix keys that precede the sort keys. </u>
+- An index can support sort operations on a non-prefix subset of the index key pattern. To do so, the query must include equality conditions on all the prefix keys that precede the sort keys. </b>
 
 A collection data has the following index:{ a: 1, b: 1, c: 1, d: 1 }
 
@@ -468,7 +1250,7 @@ The following operations can use the index to get the sort order:
 - db.data.find( { b: 3, a: 4 } ).sort( { c: 1 } ) 	{ a: 1, b: 1, c: 1 }
 - db.data.find( { a: 5, b: { $lt: 3} } ).sort( { b: 1 } ) 	{ a: 1, b: 1 }
 
-<u>As the last operation shows, only the index fields preceding the sort subset must have the equality conditions in the query document; the other index fields may specify other conditions. If the query does not specify an equality condition on an index prefix that precedes or overlaps with the sort specification, the operation will not efficiently use the index. </u>
+<b>As the last operation shows, only the index fields preceding the sort subset must have the equality conditions in the query document; the other index fields may specify other conditions. If the query does not specify an equality condition on an index prefix that precedes or overlaps with the sort specification, the operation will not efficiently use the index. </b>
 
 **The .explain() Methods**
 - **cursor.explain(verbosity)** - Provides information on the query plan for the db.collection.find() method.
