@@ -412,7 +412,7 @@ db.movieDetails.count({year:2000}) <i>Count Documents That Match a Query</i>
 27
 db.movieDetails.count({year:{$ne:2000}}) <i>Count Documents That Match a Query</i>
 973
-<pre>
+</pre>
 
 2. **cursor.sort()** - Specifies the order in which the query returns matching documents. You must apply sort() to the cursor before retrieving any documents from the database. Works on a cursor, however it should be added before the cursor is executed by the DB.
 <pre>
