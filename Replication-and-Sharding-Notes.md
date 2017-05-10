@@ -21,6 +21,7 @@ WriteConcern -  is represented by w and j.
 - rs.slaveOk() - This allows the current connection to allow read operations to run on secondary members.
 - rs.status() - This output reflects the current status of the replica set, using data derived from the heartbeat packets sent by the other members of the replica set.
 - rs.initiate() - Initiates a replica set. Optionally, the method can take an argument in the form of a document that holds the configuration of a replica set.
+- Oplog 
 
 <i><b></i></b>
 
