@@ -1,3 +1,20 @@
+###Notes
+One to One - Single Document [Employee - Resume]
+One to Many -  Multiple document [City - People]
+One to Few -  Single Document [Bolg Post - Comment] use linking with Arrays
+Many to Many - Single or Multiple depending on the access pattern and performance [Student -  Teacher]
+
+Benefit of Embedding:
+- Improve Read performance.
+- One Round trip to the Database.
+
+- [Tree Video](https://university.mongodb.com/videos/y/lIjXyQklGWY)
+- [GRIDFS](https://university.mongodb.com/videos/y/AsL5p1Z0Ss8)
+- [Read only views](https://university.mongodb.com/videos/y/cNODD1GhYTY)
+- [Creating read only views](https://university.mongodb.com/videos/y/YeijJRjq_zA)
+- [Efficiency of querying read only views ](https://university.mongodb.com/videos/y/knTIfr-4Z-g)
+- [Decimal Support Demo](https://university.mongodb.com/videos/y/RBfkvfLRPbo)
+
 ### Understand the overriding principles of data modeling
 ### Given two alternative data models, can determine which will be more efficient
 ### Know common patterns for schema design
