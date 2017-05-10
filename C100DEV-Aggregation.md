@@ -565,3 +565,19 @@ Query15: db.books.aggregate(
 <li></li>
 <li></li>
 </i>
+
+**More Examples**
+<pre>
+use agg
+db.products.aggregate(
+   [
+     { $group : { _id : "$category", count: { $sum: 1 } } }
+   ]
+)
+db.products.aggregate(
+   [
+     { $group : { _id : "$manufacturer", count: { $sum: 1 } } }
+   ]
+)
+
+</pre>
