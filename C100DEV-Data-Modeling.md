@@ -1,8 +1,13 @@
 ###Notes
+
 One to One - Single Document [Employee - Resume]
+
 One to Many -  Multiple document [City - People]
+
 One to Few -  Single Document [Bolg Post - Comment] use linking with Arrays
+
 Many to Many - Single or Multiple depending on the access pattern and performance [Student -  Teacher]
+
 
 Benefit of Embedding:
 - Improve Read performance.
