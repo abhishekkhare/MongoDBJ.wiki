@@ -13,13 +13,21 @@
 
 - Stages of an aggregation pipeline:
 $project: Reshaping of the document : 1-1
+
 $match: Filter document : N-1
+
 $group: aggregate ($sum, $count.. etc) : N-1
+
 $sort : sorting 1-1
+
 $skip: skips the specified number of documents: N-1
+
 $limit: limits the number of documents: N-1
+
 $unwind: normalize: 1-N
+
 $out: output: 1-1
+
 - These stages can appear more than one time the pipeline. It can also apprear in differnt order.
 
 
