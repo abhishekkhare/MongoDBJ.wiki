@@ -568,6 +568,7 @@ Query15: db.books.aggregate(
 
 **More Examples**
 <pre>
+<b>Important:: Double Grouping(Video)</b>
 use agg
 db.products.aggregate(
    [
@@ -579,5 +580,282 @@ db.products.aggregate(
      { $group : { _id : "$manufacturer", count: { $sum: 1 } } }
    ]
 )
+<b><i>Group by multiple fields</i></b>
+db.products.aggregate(
+   [
+     { $group : { _id : {manufacturer:"$manufacturer", category:"$category"}, count: { $sum: 1 } } }
+   ]
+)
 
+<b><i>Changing the labels of _id</i></b>
+db.products.aggregate(
+   [
+     { $group : { _id : {maker:"$manufacturer", laptop:"$category"}, count: { $sum: 1 } } }
+   ]
+)
+
+<b><i>group with sum, avg, max, min</i></b>
+db.products.aggregate(    
+     [      
+        { $group : { _id : {maker:"$manufacturer", laptop:"$category"}, count: { $sum: "$price" } } }    
+    ] 
+)
+
+db.zips.aggregate(    
+     [      
+        { $group : { _id : {maker:"$state"}, count: { $sum: "$pop" } } }    
+    ] 
+)
+
+db.products.aggregate(    
+     [      
+        { $group : { _id : {maker:"$manufacturer", laptop:"$category"}, count: { $avg: "$price" } } }    
+    ] 
+)
+
+db.zips.aggregate(    
+     [      
+        { $group : { _id : {state:"$state"}, count: { $avg: "$pop" } } }    
+    ] 
+)
+db.products.aggregate(    
+     [      
+        { $group : { _id : {maker:"$manufacturer", laptop:"$category"}, count: { $max: "$price" } } }    
+    ] 
+)
+db.zips.aggregate([{"$group":{"_id":"$state", "pop":{"$max":"$pop"}}}])
+
+db.products.aggregate(    
+     [      
+        { $group : { _id : {maker:"$manufacturer", laptop:"$category"}, count: { $min: "$price" } } }    
+    ] 
+)
+db.zips.aggregate([{"$group":{"_id":"$state", "pop":{"$min":"$pop"}}}])
+<b><i>group with first and last, they require that the document should be sorted before they are used it only makes sense then, else they give arbitrary results</i></b>
+db.zips.aggregate([
+    /* get the population of every city in every state */
+    {$group:
+     {
+	 _id: {state:"$state", city:"$city"},
+	 population: {$sum:"$pop"},
+     }
+    },
+     /* sort by state, population */
+    {$sort: 
+     {"_id.state":1, "population":-1}
+    },
+    /* group by state, get the first item in each group */
+    {$group: 
+     {
+	 _id:"$_id.state",
+	 city: {$first: "$_id.city"},
+	 population: {$first:"$population"}
+     }
+    }
+])
+
+<b><i>group with addToSet and push</i></b>
+db.products.aggregate(
+   [
+     { $group : { _id : {maker:"$manufacturer"}, categories: { $addToSet: "$category" } } }
+   ]
+)
+
+[The category is added to the set only if its not already added to the set]
+db.products.aggregate(    [      { $group : { _id : {maker:"$manufacturer"}, categories: { $push: "$category" } } }    ] )
+
+[Push is very similar to addToSet, the only difference is that it allows duplicates. it grows very first. ]
+
+<b><i>$project</i></b> [ The project may not necessarily retain the order given in the $project stage ] 
+db.products.aggregate([
+    {$project:
+     {
+	 _id:0,
+	 'maker': {$toLower:"$manufacturer"},
+	 'details': {'category': "$category",
+		     'price' : {"$multiply":["$price",10]}
+		    },
+	 'item':'$name'
+     }
+    }
+])
+
+db.zips.aggregate([
+    {$project:
+     {
+     "_id":0,
+	 "city": {$toLower:"$city"},
+	 "pop": "$pop",
+	 "state": "$state",
+	 "zip":"$_id"
+     }
+    }
+])
+
+db.zips.aggregate([
+    {$project:
+     {
+     "_id":0,
+	 "city": {$toLower:"$city"},
+	 "pop": 1,
+	 "state": 1,
+	 "zip":"$_id"
+     }
+    }
+])
+[last 2 queries will have the same result]
+<b><i>$match</i></b>
+db.zips.aggregate([
+    {$match:
+     {
+	 "state": "CA"
+     }
+    }
+])
+
+
+
+
+db.zips.aggregate([
+    {$match:
+     {
+	 state:"CA"
+     }
+    },
+    {$group:
+     {
+	 _id: "$city",
+	 population: {$sum:"$pop"},
+	 zip_codes: {$addToSet: "$_id"}
+     }
+    }
+])
+
+
+db.zips.aggregate([
+    {$match:
+     {
+	 state:"CA"
+     }
+    },
+    {$group:
+     {
+	 _id: "$city",
+	 population: {$sum:"$pop"},
+	 zip_codes: {$addToSet: "$_id"}
+     }
+    },
+    {$project:
+     {
+	 _id: 0,
+	 city: "$_id",
+	 population: 1,
+	 zip_codes:1
+     }
+    }
+     
+])
+[The project in the last query might not have retained the order in which the fields are output on console.]
+
+<b><i>$sort</i></b>
+db.zips.aggregate([
+    {$match:
+     {
+	 state:"CA"
+     }
+    },
+    {$group:
+     {
+	 _id: "$city",
+	 population: {$sum:"$pop"},
+	 zip_codes: {$addToSet: "$_id"}
+     }
+    },
+    {$project:
+     {
+	 _id: 0,
+	 city: "$_id",
+	 population: 1,
+     }
+    },
+    {$sort:
+     {
+	 population:-1
+     }
+    }   
+])
+
+db.zips.aggregate([
+{$sort:
+     {
+	 state:1,
+	 city:1,
+     }
+}
+])
+<b><i>$limit and $skip</i></b> [you should always sort and then use skip or limit, otherwise it doesnt make much sense, also 1st skip and then limit, as it makes more sense]
+
+db.zips.aggregate([
+    {$match:
+     {
+	 state:"CA"
+     }
+    },
+    {$group:
+     {
+	 _id: "$city",
+	 population: {$sum:"$pop"},
+	 zip_codes: {$addToSet: "$_id"}
+     }
+    },
+    {$project:
+     {
+	 _id: 0,
+	 city: "$_id",
+	 population: 1,
+     }
+    },
+    {$sort:
+     {
+	 population:-1
+     }
+    } ,
+    {$skip: 10},
+    {$limit: 5}  
+])
+
+
+db.zips.aggregate([
+    {$match:
+     {
+	 state:"CA"
+     }
+    },
+    {$group:
+     {
+	 _id: "$city",
+	 population: {$sum:"$pop"},
+	 zip_codes: {$addToSet: "$_id"}
+     }
+    },
+    {$project:
+     {
+	 _id: 0,
+	 city: "$_id",
+	 population: 1,
+     }
+    },
+    {$sort:
+     {
+	 population:-1
+     }
+    } ,
+    {$limit: 5}  ,
+    {$skip: 10}
+])
+
+[the output of the last query would be 0 documents since limit will restrict the o/p to 5 documents and then skip will skip 10 documents]
+
+<b><i>$unwind</i></b> [$push is opposite of $unwind]
+Check Video 
 </pre>
