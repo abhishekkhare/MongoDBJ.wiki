@@ -1,4 +1,4 @@
-###Notes
+### Notes
 
 One to One - Single Document [Employee - Resume]
 
@@ -19,7 +19,7 @@ Benefit of Embedding:
 - [Creating read only views](https://university.mongodb.com/videos/y/YeijJRjq_zA)
 - [Efficiency of querying read only views ](https://university.mongodb.com/videos/y/knTIfr-4Z-g)
 - [Decimal Support Demo](https://university.mongodb.com/videos/y/RBfkvfLRPbo)
-
+*********************************************************************************************************
 ### Understand the overriding principles of data modeling
 ### Given two alternative data models, can determine which will be more efficient
 ### Know common patterns for schema design
