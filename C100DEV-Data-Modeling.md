@@ -12,7 +12,9 @@ Many to Many - Single or Multiple depending on the access pattern and performanc
 Benefit of Embedding:
 - Improve Read performance.
 - One Round trip to the Database.
+<br><br><br><br>
 
+<b><i> Others </b></i>
 - [Tree Video](https://university.mongodb.com/videos/y/lIjXyQklGWY)
 - [GRIDFS](https://university.mongodb.com/videos/y/AsL5p1Z0Ss8)
 - [Read only views](https://university.mongodb.com/videos/y/cNODD1GhYTY)
