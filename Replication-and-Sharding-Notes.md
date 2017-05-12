@@ -30,9 +30,12 @@ WriteConcern -  is represented by w and j.
 
          * Arbiter node has not data, but used only for election.
 
-         * Delayed Regular node - mostly used as disaster recovery node, can participate in election for voting, has delayed data, but cannot become primary as it always has priority = 0.
+         * Delayed Regular node - mostly used as disaster recovery node, can participate in election for voting, has delayed data, but cannot become primary as it always has priority = 0. "slaveDelay" : <seconds>
 
-         * Hidden Node - often used for Analytics, cannot become primary as priority = 0, can participate in election.
+         * Hidden Node - often used for Analytics, cannot become primary as priority = 0, can participate in election. Hidden members may vote in replica set elections. If you stop a voting hidden member, ensure that the set has an active majority or the primary will step down. "hidden" : true
+         * Non-voting members allow you to add additional members for read distribution beyond the maximum seven voting members. Use the following command sequence to set both their members[n].votes and members[n].priority values to 0.
+
+
 
 
  - If both read/write go to the primary, you will get high consistency.
@@ -57,6 +60,15 @@ WriteConcern -  is represented by w and j.
          * Secondary Preferred - Secondary is preferred, but send it to primary if no secondary present.
          * nearest - send it to the nearest node based on ping time.
 
+<i><b>Elections</i></b>
+
+[Replica Set Elections](https://docs.mongodb.com/manual/core/replica-set-elections/)
+
+[Replica Set Oplog](https://docs.mongodb.com/manual/core/replica-set-oplog/)
+
+[Capped Collection](https://docs.mongodb.com/manual/core/capped-collections/)
+
+[Write Concern](https://docs.mongodb.com/manual/reference/write-concern/)
 <i><b>Other</i></b>
 
 Answer
