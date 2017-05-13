@@ -140,7 +140,8 @@ Query1: db.article.find()
 { "_id" : 6, "title" : "rum cakes" }
 { "_id" : 7, "title" : "pudding" }
 { "_id" : 8, "title" : "few cookies" }
-Query2: db.article.createIndex( { "$**": "text" } ) <i>We would need to create text index to perform $text operation</i>
+Query2: db.article.createIndex( { "$**": "text" } ) 
+<b>We would need to create text index to perform $text operation</b>
 Query3: db.article.aggregate([{ $match: { $text: { $search: "cake" } } }])
 { "_id" : 1, "title" : "cakes and ale" }
 { "_id" : 5, "title" : "fruit cakes" }
@@ -148,7 +149,8 @@ Query3: db.article.aggregate([{ $match: { $text: { $search: "cake" } } }])
 { "_id" : 2, "title" : "more cakes" }
 { "_id" : 4, "title" : "some cakes" }
 
-Query4: db.article.aggregate([{$project:{_id:0}},{$match: { $text: { $search: "cake" } } }]) - will result in error since "$match with $text is only allowed as the first pipeline stage".
+Query4: db.article.aggregate([{$project:{_id:0}},{$match: { $text: { $search: "cake" } } }]) - 
+<b>will result in error since "$match with $text is only allowed as the first pipeline stage".</b>
 
 Query5: db.article.aggregate([{ $match: { $text: { $search: "cake" } } },{$project:{_id:0}}])
 { "title" : "cakes and ale" }
@@ -280,7 +282,7 @@ Query2: db.stocks.aggregate( [ { $unwind: "$sizes" } ] )
 { "_id" : 1, "item" : "ABC", "sizes" : "M" }
 { "_id" : 1, "item" : "ABC", "sizes" : "L" }
 { "_id" : 3, "item" : "IJK", "sizes" : "M" }
-
+<b>Notice the result set does not have documents that did not have sizes, had an empty sizes array or the value of sizes was null</b>
 Query3: db.stocks.aggregate( [ { $unwind: { path: "$sizes" } } ] )
 { "_id" : 1, "item" : "ABC", "sizes" : "S" }
 { "_id" : 1, "item" : "ABC", "sizes" : "M" }
@@ -301,7 +303,7 @@ Query5: db.stocks.aggregate( [    { $unwind: { path: "$sizes", preserveNullAndEm
 { "_id" : 3, "item" : "IJK", "sizes" : "M" }
 { "_id" : 4, "item" : "LMN" }
 { "_id" : 5, "item" : "XYZ", "sizes" : null }
-
+<b>The path param is only required if we are using "preserveNullAndEmptyArrays" or "includeArrayIndex"</b>
 Query6: db.stocks.aggregate( [ {$sort:{sizes:1}},{ $unwind: "$sizes" } ] )
 { "_id" : 3, "item" : "IJK", "sizes" : "M" }
 { "_id" : 1, "item" : "ABC", "sizes" : "S" }
@@ -313,8 +315,9 @@ Query7: db.stocks.aggregate( [ { $unwind: "$sizes" },{$sort:{sizes:1}} ] )
 { "_id" : 1, "item" : "ABC", "sizes" : "M" }
 { "_id" : 3, "item" : "IJK", "sizes" : "M" }
 { "_id" : 1, "item" : "ABC", "sizes" : "S" }
+<b>Notice the output of two sorts are different, 1st one sorts and then unwinds. The 2nd one unwinds and then sorts.</b>
 </pre>
-
+<b>
 - **$out** - this is a destructive operation, if the out collection already existed, this command will destroy it and override it.
 - The $out operation creates a new collection in the current database if one does not already exist. The collection is not visible until the aggregation completes. If the aggregation fails, MongoDB does not create the collection.
 - If the collection specified by the $out operation already exists, then upon completion of the aggregation, the $out stage atomically replaces the existing collection with the new results collection. The $out operation does not change any indexes that existed on the previous collection. If the aggregation fails, the $out operation makes no changes to the pre-existing collection.
@@ -513,7 +516,7 @@ Query11: db.sales.aggregate(
 )
 { "_id" : null, "totalPrice" : 290, "averageQuantity" : 8.6, "count" : 5 }
 
-<i> Finding distinct values</i>
+<b> Finding distinct values</b>
 Query12: db.sales.aggregate( [ { $group : { _id : "$item" } } ] ) 
 { "_id" : "xyz" }
 { "_id" : "jkl" }
@@ -561,14 +564,14 @@ Query15: db.books.aggregate(
 </pre>
 <i>
 <li>Query2,3 and 4, as the count in $sum increases, the output is multiplied by that number</li>
-<li></li>
-<li></li>
-<li></li>
 </i>
 
 **More Examples**
 <pre>
-<b>Important:: Double Grouping(Video)</b>
+<b>Important:: Double Grouping(Video)</b> 
+
+[Double Grouping](https://university.mongodb.com/videos/y/EIWF9Oxeb8M)
+
 use agg
 db.products.aggregate(
    [
