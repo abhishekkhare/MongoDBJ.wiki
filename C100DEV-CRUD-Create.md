@@ -282,7 +282,7 @@ db.moviesScratch.find()
 </pre>
 <i>Although an insert error has been reported all 4 documents are still inserted into the collections, this happens because of the option <b>"ordered": false</b>, which tells mongoDB to continue with the insert even if an error is encountered</i>
 
-4.**db.collection.save()** - will cause a document to be inserted if the _id is not included, or the _id doesn't match any documents.
+4.**db.collection.save()** - **Updates an existing document or inserts a new document**, depending on its document parameter.will cause a document to be inserted if the _id is not included, or the _id doesn't match any documents.
 <pre>db.collection.save(
    <document>,
    {
