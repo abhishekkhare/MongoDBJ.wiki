@@ -402,6 +402,19 @@ db.bar.getIndexes()
 
 db.bar.dropIndex({a:1})
 db.bar.dropIndex({a:1,b:1})
+
+db.bar.find()
+{ "_id" : ObjectId("58f7e11673c24bd9cc6c020c"), "a" : 6, "b" : 0, "c" : 2 }
+{ "_id" : ObjectId("58f7e11773c24bd9cc6c020d"), "a" : 9, "b" : 7, "c" : 3 }
+{ "_id" : ObjectId("58f7e11773c24bd9cc6c020e"), "a" : 5, "b" : 10, "c" : 5 }
+{ "_id" : ObjectId("58f7e11773c24bd9cc6c020f"), "a" : 9, "b" : 15, "c" : 8 }
+{ "_id" : ObjectId("58f7e11773c24bd9cc6c0210"), "a" : 2, "b" : 4, "c" : 13 }
+{ "_id" : ObjectId("58f7e11773c24bd9cc6c0211"), "a" : 4, "b" : 25, "c" : 21 }
+{ "_id" : ObjectId("58f7e11773c24bd9cc6c0212"), "a" : 1, "b" : 0, "c" : 4 }
+{ "_id" : ObjectId("58f7e11773c24bd9cc6c0213"), "a" : 3, "b" : 42, "c" : 5 }
+{ "_id" : ObjectId("58f7e11773c24bd9cc6c0214"), "a" : 7, "b" : 32, "c" : 9 }
+{ "_id" : ObjectId("58f7e11773c24bd9cc6c0215"), "a" : 1, "b" : 72, "c" : 14 }
+
 db.bar.createIndex( { a: 1 } )
 db.bar.createIndex( { c: 1,b:1,a:1 } )
 db.bar.getIndexes()
@@ -1147,7 +1160,7 @@ db.products.dropIndex("stock_1_item_1")
 db.inventory1.find({$and:[{ratings:{ $elemMatch:{$eq: 5}}},{item:{$gt:"ccc"}}]}).explain() [Index scan using ratings index]
 db.inventory1.find({ratings:{ $elemMatch:{$eq: 5}}}).sort({item:1}).explain() [Index scan but with in memory scan]
 db.inventory1.createIndex( { item: 1 } ) 
-db.inventory1.find({ratings:{ $elemMatch:{$eq: 5}}}).sort({item:1}).explain() [Index scan but with in memory scan, can use only one index]
+db.inventory1.find({ratings:{ $elemMatch:{$eq: 5}}}).sort({item:1}).explain() [???????]
 db.inventory1.createIndex( { ratings: 1, item: 1 } ) 
 db.inventory1.find({ratings:{ $elemMatch:{$eq: 5}}}).sort({item:1}).explain() [Winning plan uses the multikey compound index]
 
@@ -1225,8 +1238,8 @@ db.inventory1.find({ratings:{ $elemMatch:{$eq: 5}}}).sort({item:1}).explain() [W
 9. db.inventory2.find( { "stock.size": "M" } ).explain() [see this - IXSCAN]
 10. db.inventory2.find( { "stock.size": "S", "stock.quantity": { $gt: 20 } } ).explain()  [see this - IXSCAN]
 11. db.inventory2.find( {"stock.quantity": { $gt: 20 } } ).explain() [see this - COLLSCAN, because the index is defined as - stock.size_1_stock.quantity_1]
-12. db.inventory2.find( { "stock.size": "M" } ).sort( { "stock.quantity": 1 } ) [IXSCAN, no in memory sort]
-db.inventory2.find( { "stock.size": "M" } ).sort( { "stock.color": 1 } ).explain() [IXSCAN, no in memory sort]
+12. db.inventory2.find( { "stock.size": "M" } ).sort( { "stock.quantity": 1 } ).explain() [IXSCAN, no in memory sort]
+db.inventory2.find( { "stock.size": "M" } ).sort( { "stock.color": 1 } ).explain() [IXSCAN, with in memory sort]
 13. db.inventory2.find( ).sort( { "stock.size": 1, "stock.quantity": 1 } ).explain() [IXSCAN, no in memory sort]
 </pre>
 <i>
