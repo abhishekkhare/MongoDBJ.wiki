@@ -1338,6 +1338,7 @@ for ( i = 0; i < 100; i++) {
 
 **Selecting an Index**
 [Choosing an Index](https://university.mongodb.com/videos/y/JyQlxDc549c)
+
 [Efficiency of Index Use](https://university.mongodb.com/videos/y/JJmIf0pn100)
 
 
@@ -1390,7 +1391,9 @@ An index cannot cover a query if:
 **Effect of Indexes on Write Performance**
 
 Insert - Slower
+
 Update - Situational - It will speed the find and if no key is modified, it might actually be faster, but if key is updated, it might be slower.
+
 Delete - Situational - It will speed the find, however deletion of key might make it slower.
 
 [Write Operation Performance](https://docs.mongodb.com/manual/core/write-performance/)
