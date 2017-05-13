@@ -413,6 +413,23 @@ db.students.find({_id:1})
 db.students.find({_id:1})
 { "_id" : 1, "grades" : 82 } [Array has be removed and single field grades is created with value 82]
 
+db.students.find().pretty()
+{ "_id" : 1, "grades" : 84 }
+{ "_id" : 2, "grades" : [ 88, 90, 90 ] }
+{ "_id" : 3, "grades" : [ 85, 100, 90 ] }
+
+db.students.updateMany({ grades: 90 },{ $set:{"grades.$":92}})
+
+db.students.find().pretty()
+{ "_id" : 1, "grades" : 84 }
+{ "_id" : 2, "grades" : [ 88, 92, 90 ] }
+{ "_id" : 3, "grades" : [ 85, 100, 92 ] }
+
+<b>Notice that only a single elements within each array is modified.</b>
+
+db.students.updateMany({_id:2 },{ $set:{"grades.$":92}})
+<b>The positional operator did not find the match needed from the query. Unexpanded update: grades.$</b>
+
 4. db.students.find({_id:4}).pretty()
 {
 	"_id" : 4,
@@ -520,7 +537,7 @@ db.inventory.update({ _id: 3 },{ $addToSet: { tags: { $each: [ "camera", "electr
 <i>Queury 5 and 6 explain the difference between usage of $each. The <b>$each</b> modifier allows the $addToSet operator to add multiple values to the array field.
 </i>
 
-- **$pop** - The $pop operator removes the first or last element of an array. Pass $pop a value of -1 to remove the first element of an array and 1 to remove the last element in an array. The $pop operation fails if the <field> is not an array. <u>If the $pop operator removes the last item in the <field>, the <field> will then hold an empty array.</u>
+- **$pop** - The $pop operator removes the first or last element of an array. Pass $pop a value of -1 to remove the first element of an array and 1 to remove the last element in an array. The $pop operation fails if the <field> is not an array. <b>If the $pop operator removes the last item in the <field>, the <field> will then hold an empty array.</b>
 <pre>
 - {$pop:{field:-1|1,...}}
 1. db.students.find({_id:10})
