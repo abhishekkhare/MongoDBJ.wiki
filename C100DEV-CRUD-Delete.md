@@ -22,3 +22,9 @@ db.collection.remove(
 2. db.products.remove( { qty: { $gt: 20 } } )
 3. db.bios.remove( { } ) [removes all documents from the collection]
 </pre>
+
+- You cannot use the remove() method with a capped collection
+- All remove() operations for a sharded collection must include the shard key or the _id field in the query specification. remove() operations without the shard key or the _id field return an error.
+- Specify the justOne option to limit the operation to removing a single document. To delete a single document sorted by a specified order, use the findAndModify() method.
+
+[db.collection.remove()](https://docs.mongodb.com/manual/reference/method/db.collection.remove/)
