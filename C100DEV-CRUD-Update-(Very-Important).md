@@ -184,14 +184,16 @@ db.movieDetails.find({$and:[{year:{$in:[2016,2015]}},{tomato:{$exists:true}},{ru
 	}
 }
 1. db.movieDetails.updateMany({$and:[{year:{$in:[2016,2015]}},{tomato:{$exists:true}},{runtime:{$exists:true}}]},{$inc:{runtime:-2}})
-2. db.movieDetails.updateMany({$and:[{year:{$in:[2016,2015]}},{tomato:{$exists:true}},{runtime:{$exists:true}}]},{$inc:{"tomato.meter":-2}}) <b>This will fail, since one of the document does not have tomato.</b>
+2. db.movieDetails.updateMany({$and:[{year:{$in:[2016,2015]}},{tomato:{$exists:true}},{runtime:{$exists:true}}]},{$inc:{"tomato.meter":-2}}) 
+
+<b>This will fail, since one of the document has tomato.meter = null (Bound to Vengeance)</b>
 3. db.movieDetails.updateMany({$and:[{year:{$in:[2016,2015]}},{"tomato.meter":{$exists:true}},{runtime:{$exists:true}}]},{$inc:{"tomato.meter":-2}})
 
 3. db.movieDetails.updateMany({$and:[{year:{$in:[2016,2015]}},{"tomato.meter":{$exists:true}},{runtime:{$exists:true}}]},{$inc:{"tomato.meter":-2, runtime:2}})
 4. db.movieDetails.updateOne({title: "The Martian"},{$inc:{"tomato.reviews":3,"tomato.userReviews":25}}) [increases the review count by 3 and userReviews count by 25]
 </pre>
 
-- **$mul** - Multiply the value of a field by a number. The field to update must contain a numeric value. To specify a <field> in an embedded document or in an array, use dot notation. If the field does not exist in a document, $mul creates the field and sets the value to zero of the same numeric type as the multiplier. 
+- **$mul** - Multiply the value of a field by a number. The field to update must contain a numeric value. To specify a <field> in an embedded document or in an array, use dot notation. **If the field does not exist in a document, $mul creates the field and sets the value to zero of the same numeric type as the multiplier.** 
 <pre>
 {$mul:{field1:amount1,field2:amount2,...}}
 1. db.products.update({_id:103},{$mul:{price:1.25}})
@@ -200,7 +202,7 @@ db.movieDetails.find({$and:[{year:{$in:[2016,2015]}},{tomato:{$exists:true}},{ru
 4. db.movieDetails.updateOne({title: "The Martian"},{$mul:{"tomato.reviews":2,"tomato.userReviews":0.5}}) [multiply the review count by 2 and userReviews count by 0.5]
 </pre>
 
-- **$rename** - The $rename operator updates the name of a field. The new field name must differ from the existing field name. To specify a <field> in an embedded document, use dot notation. <u>The $rename operator logically performs an $unset of both the old name and the new name, and then performs a $set operation with the new name. As such, the operation may not preserve the order of the fields in the document; i.e. the renamed field may move within the document. If the document already has a field with the <newName>, the $rename operator removes that field and renames the specified <field> to <newName>. If the field to rename does not exist in a document, $rename does nothing . For fields in embedded documents, the $rename operator can rename these fields as well as move the fields in and out of embedded documents. $rename does not work if these fields are in array elements.</u>.
+- **$rename** - The $rename operator updates the name of a field. The new field name must differ from the existing field name. To specify a <field> in an embedded document, use dot notation. <b>The $rename operator logically performs an $unset of both the old name and the new name, and then performs a $set operation with the new name. As such, the operation may not preserve the order of the fields in the document; i.e. the renamed field may move within the document. If the document already has a field with the <newName>, the $rename operator removes that field and renames the specified <field> to <newName>. If the field to rename does not exist in a document, $rename does nothing . For fields in embedded documents, the $rename operator can rename these fields as well as move the fields in and out of embedded documents. $rename does not work if these fields are in array elements.</b>.
 <pre>
 {$rename:{field1:newName1,field2:newName2,...}}
 
@@ -332,7 +334,7 @@ db.products.find({_id:100})
 { "_id" : 100, "quantity" : 500, "details" : { "model" : "14Q4", "make" : "zzz", "season" : "winter" }, "tags" : [ "coats", "rain gear", "clothing", "fashion" ], "ratings" : { "0" : { "rating" : 2 } } }
 </pre>
  
-- **$unset** - The $unset operator deletes a particular field. The specified value in the $unset expression (i.e. "") does not impact the operation. To specify a <field> in an embedded document or in an array, use dot notation. If the field does not exist, then $unset does nothing (i.e. no operation). <u>When used with $ to match an array element, $unset replaces the matching element with null rather than removing the matching element from the array. This behavior keeps consistent the array size and element positions.</u>
+- **$unset** - The $unset operator deletes a particular field. The specified value in the $unset expression (i.e. "") does not impact the operation. To specify a <field> in an embedded document or in an array, use dot notation. If the field does not exist, then $unset does nothing (i.e. no operation). <b>When used with $ to match an array element, $unset replaces the matching element with null rather than removing the matching element from the array. This behavior keeps consistent the array size and element positions.</b>
 <pre>
 - {$unset:{field:"",...}}
 1. db.products.update({_id:100},{$unset:{quantity:500}})
