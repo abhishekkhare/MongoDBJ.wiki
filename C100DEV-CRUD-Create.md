@@ -333,6 +333,8 @@ db.products.save( [{ _id: 103, item: "water", qty: 33 },{ _id: 105, item: "ice",
 </pre>
 <b><i>Save can be used to insert a single document or an array of documents. It also allows the ordered:false option, to continue insert even if an error occurs.</i></b>
 
+<b><i>save operation updates only if the _id element is provided in the query and matches an existing document. for save upsert is true.</i></b>
+
 5. **db.collection.update()** - will insert documents in some circumstances ("upserts").
 <pre>
 db.collection.update(
